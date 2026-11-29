@@ -1,5 +1,7 @@
 # TIDAS TypeScript SDK
 
+[TIDAS Specification](https://tidas.tiangong.earth/en/) | [TianGong LCA Docs](https://docs.tiangong.earth/en/) | [TianGong LCA Database](https://www.tiangong.earth/en/lca-database)
+
 TypeScript SDK for the TIDAS (TianGong Life Cycle Assessment data format)
 contracts, runtime validation, XML conversion, and package-level parity tools.
 

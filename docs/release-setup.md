@@ -18,9 +18,9 @@ checkPaths:
   - .nvmrc
   - package.json
   - .docpact/config.yaml
-lastReviewedAt: 2026-11-27
-lastReviewedCommit: f5a89d4a990acd51413c38180e4ba326ed6c8c80
-lastReviewedNote: "Reviewed generated SDK refresh from tiangong-lca/tidas-tools 4032198caa8654faf573c795434653113b85a331; generated package surfaces and current guidance remain aligned."
+lastReviewedAt: 2026-11-29
+lastReviewedCommit: edaeff08170b23f53aec3a5fe3fe6c904f462c9c
+lastReviewedNote: "SDK #207: reviewed package homepage/Documentation/keywords metadata and public site links across TypeScript and Python SDK manifests and READMEs; release setup and publishing prerequisites remain unchanged."
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml

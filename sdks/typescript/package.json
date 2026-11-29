@@ -83,12 +83,16 @@
     "tidas",
     "ilcd",
     "lca",
+    "life-cycle-assessment",
+    "lci",
+    "tiangong",
     "typescript",
     "sdk"
   ],
   "author": "",
   "license": "MIT",
   "description": "TypeScript SDK for ILCD/Tidas data management",
+  "homepage": "https://tidas.tiangong.earth/en/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/tiangong-lca/tidas-sdks.git",

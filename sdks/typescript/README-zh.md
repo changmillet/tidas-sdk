@@ -2,6 +2,8 @@
 
 [English](README.md) | 中文
 
+[TIDAS 数据系统](https://tidas.tiangong.earth/) | [天工 LCA 文档](https://docs.tiangong.earth/) | [天工 LCA 数据库](https://www.tiangong.earth/zh-CN/lca-database)
+
 面向 TIDAS（天工生命周期评价数据格式）的 TypeScript SDK，提供类型契约、
 运行时验证、XML 转换和包级 parity 工具。
 

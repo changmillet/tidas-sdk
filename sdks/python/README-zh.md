@@ -2,6 +2,8 @@
 
 [English](README.md) | [中文](README-zh.md)
 
+[TIDAS 数据系统](https://tidas.tiangong.earth/) | [天工 LCA 文档](https://docs.tiangong.earth/) | [天工 LCA 数据库](https://www.tiangong.earth/zh-CN/lca-database)
+
 TIDAS Python SDK 为 ILCD/TIDAS 生命周期评价（LCA）数据提供类型安全的 Python 封装。
 它基于自动生成的 Pydantic 模型，并提供更高层的工厂函数与辅助方法，方便你在 Python 中读取、
 构建、验证与导出符合 ILCD 标准的数据集。
