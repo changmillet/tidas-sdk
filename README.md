@@ -20,12 +20,14 @@ checkPaths:
   - sdks/python/**
   - scripts/ci/**
   - .nvmrc
-lastReviewedAt: 2026-11-27
-lastReviewedCommit: f5a89d4a990acd51413c38180e4ba326ed6c8c80
-lastReviewedNote: "Reviewed generated SDK refresh from tiangong-lca/tidas-tools 4032198caa8654faf573c795434653113b85a331; generated package surfaces and current guidance remain aligned."
+lastReviewedAt: 2026-11-29
+lastReviewedCommit: edaeff08170b23f53aec3a5fe3fe6c904f462c9c
+lastReviewedNote: "SDK #207: added canonical TIDAS/Docs/Portal discovery links and package homepage/keywords metadata across TypeScript and Python SDK manifests; generated surfaces and release automation are unchanged."
 ---
 
 # TIDAS SDKs
+
+[TIDAS Specification](https://tidas.tiangong.earth/en/) | [TianGong LCA Docs](https://docs.tiangong.earth/en/) | [TianGong LCA Database](https://www.tiangong.earth/en/lca-database)
 
 A multi-language SDK repository for TIDAS (TianGong Life Cycle Assessment data format), providing the generated TypeScript package, the in-repo Python SDK, and the automation that refreshes and releases them from the pinned `tidas-spec` archive plus `tidas-tools`.
 

@@ -31,9 +31,9 @@ checkPaths:
   - scripts/docpact
   - scripts/docpact-gate.sh
   - scripts/install-git-hooks.sh
-lastReviewedAt: 2026-11-27
-lastReviewedCommit: f5a89d4a990acd51413c38180e4ba326ed6c8c80
-lastReviewedNote: "SDK #200 reviewed exact Process exchange amount validation across generated SDKs and existing package release gates."
+lastReviewedAt: 2026-11-29
+lastReviewedCommit: edaeff08170b23f53aec3a5fe3fe6c904f462c9c
+lastReviewedNote: "SDK #207: reviewed package homepage/Documentation/keywords metadata and public site links across TypeScript and Python SDK manifests and READMEs; generation, validation, versions, and release gates remain unchanged."
 related:
   - .docpact/config.yaml
   - docs/agents/repo-validation.md

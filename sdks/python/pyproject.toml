@@ -13,7 +13,7 @@ dependencies = [
     "jsonschema>=4.19.0",
     "fastjsonschema>=2.21.2",
 ]
-keywords = ["tidas", "ilcd", "lca", "life-cycle-assessment"]
+keywords = ["tidas", "ilcd", "lca", "life-cycle-assessment", "lci", "tiangong", "sdk"]
 
 [project.optional-dependencies]
 dev = [
@@ -27,7 +27,8 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/tiangong-lca/tidas-sdks"
+Homepage = "https://tidas.tiangong.earth/en/"
+Documentation = "https://docs.tiangong.earth/en/"
 Repository = "https://github.com/tiangong-lca/tidas-sdks"
 
 [build-system]

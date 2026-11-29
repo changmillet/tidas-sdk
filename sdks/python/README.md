@@ -2,6 +2,8 @@
 
 [中文文档](README-zh.md)
 
+[TIDAS Specification](https://tidas.tiangong.earth/en/) | [TianGong LCA Docs](https://docs.tiangong.earth/en/) | [TianGong LCA Database](https://www.tiangong.earth/en/lca-database)
+
 Type-safe Python SDK for working with ILCD/TIDAS life-cycle assessment (LCA) data.
 It provides generated Pydantic models plus higher-level helpers so you can read,
 manipulate, validate and export ILCD-compatible datasets from Python.
