@@ -18,9 +18,9 @@ checkPaths:
   - .nvmrc
   - package.json
   - .docpact/config.yaml
-lastReviewedAt: 2026-12-07
-lastReviewedCommit: aa2f1aed8f6c14fb7de0a50e4b8d704c2b534001
-lastReviewedNote: "SDK #216: reviewed dead-code/unused-dependency slimming and dual-SDK golden regression tests; release setup, trusted publishing, and environment prerequisites remain unchanged."
+lastReviewedAt: 2026-12-08
+lastReviewedCommit: 68dc00a5f5e4c2fa443b8a9bc905783c9d964282
+lastReviewedNote: "SDK #218: reviewed Python runtime payload unset-None filtering and entity ensure_defaults getattr/is-None guards across all 8 Python entities with regression tests; release setup, trusted publishing, and environment prerequisites remain unchanged."
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml

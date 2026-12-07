@@ -534,11 +534,14 @@ class TidasEntity(Generic[ModelT]):
     def _collect_runtime_payload(self, model: TidasBaseModel) -> dict[str, Any]:
         payload: dict[str, Any] = {}
         fields = model.model_fields
+        fields_set = model.model_fields_set
         for field_name, field in fields.items():
             alias = field.alias or field_name
             try:
                 value = getattr(model, field_name)
             except AttributeError:
+                continue
+            if value is None and field_name not in fields_set:
                 continue
             payload[alias] = self._normalize_runtime_value(value)
         return payload

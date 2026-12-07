@@ -40,14 +40,18 @@ class TidasContact(TidasEntity[Contacts]):
 
     def ensure_defaults(self) -> None:
         dataset = ensure_model(self, "contact_data_set", ContactsContactDataSet)
-        dataset.xmlns = dataset.xmlns or "http://lca.jrc.it/ILCD/Contact"
-        dataset.xmlns_common = dataset.xmlns_common or "http://lca.jrc.it/ILCD/Common"
-        dataset.xmlns_xsi = dataset.xmlns_xsi or "http://www.w3.org/2001/XMLSchema-instance"
-        dataset.version = dataset.version or "1.1"
-        dataset.xsi_schema_location = (
-            dataset.xsi_schema_location
-            or "http://lca.jrc.it/ILCD/Contact ../../schemas/ILCD_ContactDataSet.xsd"
-        )
+        if not getattr(dataset, "xmlns", None):
+            dataset.xmlns = "http://lca.jrc.it/ILCD/Contact"
+        if not getattr(dataset, "xmlns_common", None):
+            dataset.xmlns_common = "http://lca.jrc.it/ILCD/Common"
+        if not getattr(dataset, "xmlns_xsi", None):
+            dataset.xmlns_xsi = "http://www.w3.org/2001/XMLSchema-instance"
+        if not getattr(dataset, "version", None):
+            dataset.version = "1.1"
+        if not getattr(dataset, "xsi_schema_location", None):
+            dataset.xsi_schema_location = (
+                "http://lca.jrc.it/ILCD/Contact ../../schemas/ILCD_ContactDataSet.xsd"
+            )
 
         contact_info = ensure_model(dataset, "contact_information", ContactsContactDataSetContactInformation)
         data_info = ensure_model(
@@ -55,7 +59,7 @@ class TidasContact(TidasEntity[Contacts]):
             "data_set_information",
             ContactDataSetContactInformationDataSetInformation,
         )
-        if not data_info.common_uuid:
+        if not getattr(data_info, "common_uuid", None):
             data_info.common_uuid = str(uuid4())
         for field_name in (
             "common_short_name",
@@ -76,7 +80,7 @@ class TidasContact(TidasEntity[Contacts]):
             "data_entry_by",
             ContactDataSetAdministrativeInformationDataEntryBy,
         )
-        if not data_entry.common_time_stamp:
+        if getattr(data_entry, "common_time_stamp", None) is None:
             data_entry.common_time_stamp = default_timestamp()
         ensure_model(
             admin,

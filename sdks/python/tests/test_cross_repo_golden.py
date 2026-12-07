@@ -187,14 +187,30 @@ def test_golden_life_cycle_model_validates_serializes_and_preserves_exact_casing
     assert reloaded_from_xml.validate(mode="pydantic") is True
 
     # Constructing with validate_on_init=True validates via Pydantic and coerces XML text integers
+    validated_from_json = TidasLifeCycleModel(deepcopy(golden_payload), validate_on_init=True)
+    assert validated_from_json.validate(mode="pydantic") is True
+    assert validated_from_json.validate(mode="both") is True
+
     validated_from_xml = TidasLifeCycleModel(parsed_from_xml, validate_on_init=True)
+    assert validated_from_xml.validate(mode="pydantic") is True
     assert validated_from_xml.validate(mode="jsonschema") is True
+    assert validated_from_xml.validate(mode="both") is True
     assert (
         validated_from_xml.to_json(mode="json")["lifeCycleModelDataSet"][
             "lifeCycleModelInformation"
         ]["quantitativeReference"]["referenceToReferenceProcess"]
         == 0
     )
+
+    # Explicitly setting conflicting optional fields to None still fails Pydantic revalidation
+    explicit_null_payload = deepcopy(golden_payload)
+    first_proc = explicit_null_payload["lifeCycleModelDataSet"]["lifeCycleModelInformation"][
+        "technology"
+    ]["processes"]["processInstance"][0]
+    first_proc["scalingFactor"] = None
+    first_proc["scalingFactors"] = None
+    explicit_null_model = create_life_cycle_model(explicit_null_payload, validate=False)
+    assert explicit_null_model.validate(mode="pydantic") is False
 
     # Coerced XML payload also passes both validators via the standard factory
     coerced_from_xml = deepcopy(parsed_from_xml)
