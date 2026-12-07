@@ -12,7 +12,7 @@ import {
 } from '../../types/multi-lang-types';
 import { suggestEntireObject } from '../copilot/ai';
 import type { ModelConfig } from '../copilot/ai';
-import { generateDiffHTML, generateDiffSummary } from '../../utils/diff';
+import { generateDiffHTML, generateDiffSummary } from '../../utils/diff-core';
 
 /**
  * Legacy validation result type (maintained for backward compatibility)

@@ -5,9 +5,10 @@ Utilities for handling TIDAS multi-language text arrays.
 from __future__ import annotations
 
 import re
-from collections.abc import Iterator
-from typing import Any, Iterable, MutableSequence, Protocol, TypedDict, TypeVar
+from collections.abc import Callable, Iterator, Mapping
+from typing import Annotated, Any, Iterable, MutableSequence, Protocol, TypedDict, TypeVar, cast
 
+from pydantic import AfterValidator, BeforeValidator
 from pydantic_core import PydanticCustomError
 
 MultiLangItem = TypedDict(
@@ -213,15 +214,15 @@ class MultiLangList(list[MultiLangItem]):
     List wrapper that exposes convenient helpers for language specific entries.
     """
 
-    def __init__(self, values: Iterable[MultiLangItem] | None = None) -> None:
+    def __init__(self, values: Iterable[Any] | None = None) -> None:
         super().__init__()
         if not values:
             return
         for value in values:
-            lang = value.get("@xml:lang")
-            text = value.get("#text")
-            if lang and text is not None:
-                self.append({"@xml:lang": lang, "#text": text})
+            if isinstance(value, Mapping):
+                self.append(cast(MultiLangItem, dict(value)))
+            else:
+                self.append(cast(MultiLangItem, value))
 
     def set_text(self, text: str, lang: str = "en") -> None:
         """
@@ -229,7 +230,7 @@ class MultiLangList(list[MultiLangItem]):
         """
         validate_multilang_item({"@xml:lang": lang, "#text": text})
         for entry in self:
-            if entry.get("@xml:lang") == lang:
+            if isinstance(entry, Mapping) and entry.get("@xml:lang") == lang:
                 entry["#text"] = text
                 return
         self.append({"@xml:lang": lang, "#text": text})
@@ -240,16 +241,20 @@ class MultiLangList(list[MultiLangItem]):
         """
         if lang:
             for entry in self:
-                if entry.get("@xml:lang") == lang:
-                    return entry.get("#text")
-        return self[0].get("#text") if self else None
+                if isinstance(entry, Mapping) and entry.get("@xml:lang") == lang:
+                    text = entry.get("#text")
+                    return text if isinstance(text, str) else None
+        if self and isinstance(self[0], Mapping):
+            text = self[0].get("#text")
+            return text if isinstance(text, str) else None
+        return None
 
     def to_plain_list(self) -> list[MultiLangItem]:
         """
         Produce a JSON serializable representation.
         """
         return [
-            {"@xml:lang": item.get("@xml:lang", ""), "#text": item.get("#text", "")}
+            cast(MultiLangItem, dict(item)) if isinstance(item, Mapping) else item
             for item in self
         ]
 
@@ -272,16 +277,28 @@ def _is_multilang_list(value: Any) -> bool:
     return all(_is_multilang_item(entry) for entry in value)
 
 
-def validate_multilang_item(value: MultiLangItem) -> None:
+def validate_multilang_item(value: Any, *, max_length: int | None = None) -> None:
+    if not isinstance(value, Mapping):
+        raise ValueError(
+            "Multi-language entry must be a mapping with '@xml:lang' and '#text'"
+        )
+
     lang = value.get("@xml:lang")
     text = value.get("#text")
 
-    if not isinstance(lang, str) or not isinstance(text, str):
-        return
+    if not isinstance(lang, str):
+        raise ValueError("@xml:lang must be a string")
+    if not isinstance(text, str):
+        raise ValueError("#text must be a string")
 
     if lang not in TIDAS_LANGUAGE_CODES:
         raise ValueError(
             f"@xml:lang '{lang}' is not a TIDAS Languages enumeration value"
+        )
+
+    if max_length is not None and len(text) > max_length:
+        raise ValueError(
+            f"#text must have at most {max_length} characters (got {len(text)})"
         )
 
     if lang == "zh" and not CHINESE_CHARACTER_PATTERN.search(text):
@@ -293,13 +310,71 @@ def validate_multilang_item(value: MultiLangItem) -> None:
         raise ValueError("@xml:lang value 'en' must not contain Chinese characters")
 
 
-def validate_multilang_entries(values: Iterable[MultiLangItem]) -> None:
+def validate_multilang_entries(
+    values: Iterable[Any], *, max_length: int | None = None
+) -> None:
     def languages() -> Iterable[str | None]:
         for value in values:
-            validate_multilang_item(value)
+            validate_multilang_item(value, max_length=max_length)
             yield value.get("@xml:lang")
 
     _validate_unique_languages(languages())
+
+
+def _coerce_multilang_list(value: Any) -> MultiLangList:
+    if isinstance(value, MultiLangList):
+        return value
+    if isinstance(value, Mapping):
+        return MultiLangList([value])
+    if isinstance(value, list):
+        return MultiLangList(value)
+    raise ValueError(
+        "Multi-language field must be a MultiLangList, list of entries, or single entry mapping"
+    )
+
+
+def _make_multilang_validator(
+    *, max_length: int | None = None, required: bool = False
+) -> Callable[[MultiLangList], MultiLangList]:
+    def _validate(values: MultiLangList) -> MultiLangList:
+        if required and len(values) == 0:
+            raise ValueError("Multi-language field requires at least one entry")
+        validate_multilang_entries(values, max_length=max_length)
+        return values
+
+    return _validate
+
+
+StringMultiLangList = Annotated[
+    MultiLangList,
+    BeforeValidator(_coerce_multilang_list),
+    AfterValidator(_make_multilang_validator(max_length=500, required=False)),
+]
+RequiredStringMultiLangList = Annotated[
+    MultiLangList,
+    BeforeValidator(_coerce_multilang_list),
+    AfterValidator(_make_multilang_validator(max_length=500, required=True)),
+]
+STMultiLangList = Annotated[
+    MultiLangList,
+    BeforeValidator(_coerce_multilang_list),
+    AfterValidator(_make_multilang_validator(max_length=1000, required=False)),
+]
+RequiredSTMultiLangList = Annotated[
+    MultiLangList,
+    BeforeValidator(_coerce_multilang_list),
+    AfterValidator(_make_multilang_validator(max_length=1000, required=True)),
+]
+FTMultiLangList = Annotated[
+    MultiLangList,
+    BeforeValidator(_coerce_multilang_list),
+    AfterValidator(_make_multilang_validator(max_length=None, required=False)),
+]
+RequiredFTMultiLangList = Annotated[
+    MultiLangList,
+    BeforeValidator(_coerce_multilang_list),
+    AfterValidator(_make_multilang_validator(max_length=None, required=True)),
+]
 
 
 class _LocalizedTextModel(Protocol):
@@ -352,18 +427,12 @@ def deep_wrap_multilang(payload: Any) -> Any:
     """
     Recursively walk payloads (dict/list) and wrap multi-language nodes.
     """
+    if isinstance(payload, MultiLangList):
+        return payload
     if isinstance(payload, dict):
         return wrap_multilang({k: deep_wrap_multilang(v) for k, v in payload.items()})
     if isinstance(payload, list):
-        wrapped_items = [deep_wrap_multilang(item) for item in payload]
-        flattened_items: list[MultiLangItem] = []
-        for item in wrapped_items:
-            if isinstance(item, MultiLangList):
-                flattened_items.extend(item.to_plain_list())
-                continue
-            if _is_multilang_item(item):
-                flattened_items.append(item)
-                continue
-            return wrapped_items
-        return MultiLangList(flattened_items) if flattened_items else wrapped_items
+        if payload and any(_is_multilang_item(item) for item in payload):
+            return MultiLangList(payload)
+        return [deep_wrap_multilang(item) for item in payload]
     return payload

@@ -1,13 +1,34 @@
-import { parse, unparse, type ParseOptions, type UnparseOptions } from 'xmltodict';
+import {
+  parse,
+  unparse,
+  type ParseOptions,
+  type PathEntry,
+  type UnparseOptions,
+} from 'xmltodict';
 
 export type XmlParseOptions = ParseOptions;
 export type XmlUnparseOptions = UnparseOptions;
 export type XmlInput = string | Uint8Array;
 
-export const DEFAULT_XML_PARSE_OPTIONS: Readonly<XmlParseOptions> = Object.freeze({
-  attr_prefix: '@',
-  cdata_key: '#text',
-});
+const ALWAYS_LIST_CHILD_TAGS: Readonly<Record<string, ReadonlySet<string>>> =
+  Object.freeze({
+    exchanges: new Set(['exchange']),
+    'common:elementaryFlowCategorization': new Set(['common:category']),
+  });
+
+function shouldForceList(path: PathEntry[], key: string): boolean {
+  const parentTag = path[path.length - 1]?.[0];
+  return parentTag
+    ? (ALWAYS_LIST_CHILD_TAGS[parentTag]?.has(key) ?? false)
+    : false;
+}
+
+export const DEFAULT_XML_PARSE_OPTIONS: Readonly<XmlParseOptions> =
+  Object.freeze({
+    attr_prefix: '@',
+    cdata_key: '#text',
+    force_list: shouldForceList,
+  });
 
 export const DEFAULT_XML_UNPARSE_OPTIONS: Readonly<XmlUnparseOptions> =
   Object.freeze({

@@ -8,7 +8,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 from tidas_sdk.core.base import TidasBaseModel
-from tidas_sdk.core.multilang import MultiLangList
+from tidas_sdk.core.multilang import MultiLangList, RequiredStringMultiLangList, STMultiLangList
 
 from .tidas_data_types import CommonOther
 from .tidas_data_types import DateTime
@@ -61,16 +61,16 @@ class ContactInformationDataSetInformationClassificationInformation(TidasBaseMod
 
 class ContactDataSetContactInformationDataSetInformation(TidasBaseModel):
     common_uuid: UUID = Field(default=..., alias='common:UUID', description="Automatically generated Universally Unique Identifier of this data set. Together with the 'Data set version', the UUID uniquely identifies each data set.")
-    common_short_name: MultiLangList = Field(default=..., alias='common:shortName', description="Short name for the contact, that is used for display e.g. of links to this data set (especially in case the full name of the contact is rather long, e.g. 'FAO' for 'Food and Agriculture Organization').")
-    common_name: MultiLangList = Field(default=..., alias='common:name', description='Name of the person, working group, organisation, or database network, which is represented by this contact data set.')
+    common_short_name: RequiredStringMultiLangList = Field(default=..., alias='common:shortName', description="Short name for the contact, that is used for display e.g. of links to this data set (especially in case the full name of the contact is rather long, e.g. 'FAO' for 'Food and Agriculture Organization').")
+    common_name: RequiredStringMultiLangList = Field(default=..., alias='common:name', description='Name of the person, working group, organisation, or database network, which is represented by this contact data set.')
     classification_information: ContactInformationDataSetInformationClassificationInformation = Field(default=..., alias='classificationInformation', description='Hierarchical classification of the contact foreseen to be used to structure the contact content of the database. (Note: This entry is NOT required for the identification of the contact data set. It should nevertheless be avoided to use identical names for contacts in the same class.')
-    contact_address: MultiLangList = Field(default_factory=MultiLangList, alias='contactAddress', description="Mail address of the contact; specific for the person, working group, or department. [Note: A general contact point to the organisation is to be given in 'General contact point'.]")
+    contact_address: STMultiLangList = Field(default_factory=MultiLangList, alias='contactAddress', description="Mail address of the contact; specific for the person, working group, or department. [Note: A general contact point to the organisation is to be given in 'General contact point'.]")
     email: String | None = Field(default=None, alias='email')
     telephone: String | None = Field(default=None, alias='telephone')
     telefax: String | None = Field(default=None, alias='telefax')
     www_address: ST | None = Field(default=None, alias='WWWAddress', description='Web-address of the person, working group, organisation or database network.')
-    central_contact_point: MultiLangList = Field(default_factory=MultiLangList, alias='centralContactPoint', description='Alternative address / contact details for the contact. Provides contact information in case e.g. the person or group represented by this contact has left the organisation or changed office/telephone. This alternative contact point can hence contain also a central telephone number, e-mail, www-address etc. of the organisation.')
-    contact_description_or_comment: MultiLangList = Field(default_factory=MultiLangList, alias='contactDescriptionOrComment', description='Free text for additional description of the organisation or person of the contact, such as organisational profile, person responsibilities, etc.')
+    central_contact_point: STMultiLangList = Field(default_factory=MultiLangList, alias='centralContactPoint', description='Alternative address / contact details for the contact. Provides contact information in case e.g. the person or group represented by this contact has left the organisation or changed office/telephone. This alternative contact point can hence contain also a central telephone number, e-mail, www-address etc. of the organisation.')
+    contact_description_or_comment: STMultiLangList = Field(default_factory=MultiLangList, alias='contactDescriptionOrComment', description='Free text for additional description of the organisation or person of the contact, such as organisational profile, person responsibilities, etc.')
     reference_to_contact: GlobalReferenceType | None = Field(default=None, alias='referenceToContact', description='"Contact data set"s of working groups, organisations or database networks to which EITHER this person or entity OR this database, data set format, or compliance system belongs. [Note: This does not necessarily imply a legally binding relationship, but may also be a voluntary membership.]')
     reference_to_logo: GlobalReferenceType | None = Field(default=None, alias='referenceToLogo', description='"Source data set" of the logo of the organisation or source to be used in reports etc.')
     common_other: CommonOther | None = Field(default=None, alias='common:other')

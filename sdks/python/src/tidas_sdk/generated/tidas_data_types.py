@@ -10,7 +10,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import Field, model_validator
 from tidas_sdk.core.base import TidasBaseModel
-from tidas_sdk.core.multilang import MultiLangList
+from tidas_sdk.core.multilang import RequiredSTMultiLangList
 
 from datetime import datetime
 from pydantic import AfterValidator
@@ -140,7 +140,7 @@ class GlobalReferenceTypeVariant0(TidasBaseModel):
     ref_object_id: str = Field(default=..., alias='@refObjectId', pattern='^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')
     version: Version = Field(default=..., alias='@version')
     uri: str = Field(default=..., alias='@uri')
-    common_short_description: MultiLangList = Field(default=..., alias='common:shortDescription')
+    common_short_description: RequiredSTMultiLangList = Field(default=..., alias='common:shortDescription')
     common_sub_reference: Annotated[list[String], Field(min_length=1)] | String | None = Field(default=None, alias='common:subReference', description='Optional sub-reference (e.g. section or page) within the referenced source.')
 
 class GlobalReferenceTypeVariant1Item(TidasBaseModel):
@@ -148,7 +148,7 @@ class GlobalReferenceTypeVariant1Item(TidasBaseModel):
     ref_object_id: str = Field(default=..., alias='@refObjectId', pattern='^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')
     version: Version = Field(default=..., alias='@version')
     uri: str = Field(default=..., alias='@uri')
-    common_short_description: MultiLangList = Field(default=..., alias='common:shortDescription')
+    common_short_description: RequiredSTMultiLangList = Field(default=..., alias='common:shortDescription')
     common_sub_reference: Annotated[list[String], Field(min_length=1)] | String | None = Field(default=None, alias='common:subReference', description='Optional sub-reference (e.g. section or page) within the referenced source.')
 
 class DataTypes(TidasBaseModel):

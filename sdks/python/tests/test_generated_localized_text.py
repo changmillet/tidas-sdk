@@ -141,3 +141,26 @@ def test_multilang_list_validation_reports_duplicates_without_rewriting() -> Non
     with pytest.raises(ValueError, match="Language en at index 1 already occurs at index 0"):
         validate_multilang_entries(values)
     assert values == original
+
+
+def test_multilang_list_keeps_invalid_entries_and_rejects_missing_or_non_string_fields() -> None:
+    values = MultiLangList([
+        {"@xml:lang": "en", "#text": "OK"},
+        {"@xml:lang": "", "#text": "bad"},
+        {"@xml:lang": "fr", "#text": None},
+        {"@xml:lang": "de"},
+    ])
+    assert len(values) == 4
+    assert values.to_plain_list()[1] == {"@xml:lang": "", "#text": "bad"}
+    assert values.to_plain_list()[2] == {"@xml:lang": "fr", "#text": None}
+    assert values.to_plain_list()[3] == {"@xml:lang": "de"}
+
+    for bad_entry in (
+        {"@xml:lang": "en"},
+        {"#text": "missing lang"},
+        {"@xml:lang": "en", "#text": None},
+        {"@xml:lang": 123, "#text": "bad lang type"},
+        "not-a-mapping",
+    ):
+        with pytest.raises(ValueError):
+            validate_multilang_entries([bad_entry])

@@ -26,9 +26,9 @@ checkPaths:
   - scripts/docpact
   - scripts/docpact-gate.sh
   - scripts/install-git-hooks.sh
-lastReviewedAt: 2026-11-29
-lastReviewedCommit: edaeff08170b23f53aec3a5fe3fe6c904f462c9c
-lastReviewedNote: "SDK #207: reviewed package homepage/Documentation/keywords metadata and public site links across TypeScript and Python SDK manifests and READMEs; architecture and generation topology remain unchanged."
+lastReviewedAt: 2026-12-07
+lastReviewedCommit: c0b30ad34773e8e3cbb6eeb5d5052fbd63092217
+lastReviewedNote: "SDK #214: reviewed Python generator MultiLangList/conditional-required updates and pure browser-safe TS utils/diff-core split; package topology, upstream pins, and release model remain unchanged."
 related:
   - ../../AGENTS.md
   - ../../.docpact/config.yaml

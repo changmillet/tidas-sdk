@@ -544,6 +544,13 @@ export class ValidationUtils {
     };
   }
 
+  private static isDebugValidationEnabled(): boolean {
+    return (
+      typeof process !== 'undefined' &&
+      Boolean(process?.env?.DEBUG_VALIDATION)
+    );
+  }
+
   /**
    * Recursively collect validation errors from nested objects
    * This validates nested objects independently, even when parent validation fails
@@ -578,7 +585,7 @@ export class ValidationUtils {
       if (shape) {
         // Debug: log the current path
         if (
-          process.env.DEBUG_VALIDATION &&
+          this.isDebugValidationEnabled() &&
           path.length > 0 &&
           path.length <= 4
         ) {
@@ -600,7 +607,7 @@ export class ValidationUtils {
 
           // Debug: log ALL field validations for name-related paths
           if (
-            process.env.DEBUG_VALIDATION &&
+            this.isDebugValidationEnabled() &&
             fieldPath.join('.').includes('name')
           ) {
             console.log(
@@ -681,7 +688,7 @@ export class ValidationUtils {
     const nestedIssues = this.collectNestedErrors(schema, data);
 
     // Debug: log how many nested issues were found
-    if (process.env.DEBUG_VALIDATION) {
+    if (this.isDebugValidationEnabled()) {
       console.log(
         `[Deep Validation] Standard issues: ${allIssues.length}, Nested issues: ${nestedIssues.length}`
       );
@@ -710,7 +717,7 @@ export class ValidationUtils {
       }
     });
 
-    if (process.env.DEBUG_VALIDATION) {
+    if (this.isDebugValidationEnabled()) {
       console.log(
         `[Deep Validation] Added ${addedCount} new issues, total: ${allIssues.length}`
       );

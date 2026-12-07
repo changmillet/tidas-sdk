@@ -11,6 +11,11 @@ from xml.dom.minidom import Node
 
 __all__ = ["dataset_from_xml"]
 
+_ALWAYS_LIST_CHILD_TAGS: dict[str, frozenset[str]] = {
+    "exchanges": frozenset({"exchange"}),
+    "common:elementaryFlowCategorization": frozenset({"common:category"}),
+}
+
 
 def dataset_from_xml(data: str | bytes | Path) -> Mapping[str, Any]:
     """
@@ -68,8 +73,11 @@ def _node_to_mapping(node: Node) -> Any:
         grouped: dict[str, list[Any]] = {}
         for child in child_elements:
             grouped.setdefault(child.tagName, []).append(_node_to_mapping(child))
+        force_list_tags = _ALWAYS_LIST_CHILD_TAGS.get(element.tagName, frozenset())
         for tag, items in grouped.items():
-            result[tag] = items[0] if len(items) == 1 else items
+            result[tag] = (
+                items if tag in force_list_tags or len(items) != 1 else items[0]
+            )
 
     text_value = " ".join(text_parts).strip()
     if text_value:

@@ -141,3 +141,56 @@ def test_contact_pydantic_validation_still_rejects_empty_reference_objects() -> 
     )
     assert "common:shortName" not in rendered
     assert "common_short_name" not in rendered
+
+
+def test_contact_preserves_invalid_multilang_entries_and_enforces_bounds_and_required() -> None:
+    # 1. Invalid entry with empty @xml:lang must not be silently dropped on init
+    payload_empty_lang = deepcopy(_contact_payload())
+    info = payload_empty_lang["contactDataSet"]["contactInformation"]["dataSetInformation"]
+    info["common:name"] = [
+        {"@xml:lang": "en", "#text": "OK"},
+        {"@xml:lang": "", "#text": "bad"},
+    ]
+    contact_empty_lang = create_contact(payload_empty_lang)
+    dumped_names = contact_empty_lang.to_json(mode="json")["contactDataSet"][
+        "contactInformation"
+    ]["dataSetInformation"]["common:name"]
+    assert len(dumped_names) == 2
+    assert dumped_names[1] == {"@xml:lang": "", "#text": "bad"}
+    assert contact_empty_lang.validate(mode="pydantic") is False
+    assert contact_empty_lang.validate(mode="jsonschema") is False
+
+    # 2. Missing #text entry must not be dropped and must fail validation
+    payload_missing_text = deepcopy(_contact_payload())
+    payload_missing_text["contactDataSet"]["contactInformation"]["dataSetInformation"][
+        "common:name"
+    ] = [{"@xml:lang": "en"}]
+    contact_missing_text = create_contact(payload_missing_text)
+    assert contact_missing_text.validate(mode="pydantic") is False
+    assert contact_missing_text.validate(mode="jsonschema") is False
+
+    # 3. Required StringMultiLang field rejects empty list []
+    payload_empty_required = deepcopy(_contact_payload())
+    payload_empty_required["contactDataSet"]["contactInformation"]["dataSetInformation"][
+        "common:shortName"
+    ] = []
+    assert create_contact(payload_empty_required).validate(mode="pydantic") is False
+
+    # 4. StringMultiLang (500) and STMultiLang (1000) enforce exact length limits
+    payload_ok_bounds = deepcopy(_contact_payload())
+    ok_info = payload_ok_bounds["contactDataSet"]["contactInformation"]["dataSetInformation"]
+    ok_info["common:shortName"] = [_localized_text("a" * 500)]
+    ok_info["contactAddress"] = [_localized_text("b" * 1000)]
+    assert create_contact(payload_ok_bounds).validate(mode="pydantic") is True
+
+    payload_too_long_500 = deepcopy(payload_ok_bounds)
+    payload_too_long_500["contactDataSet"]["contactInformation"]["dataSetInformation"][
+        "common:shortName"
+    ] = [_localized_text("a" * 501)]
+    assert create_contact(payload_too_long_500).validate(mode="pydantic") is False
+
+    payload_too_long_1000 = deepcopy(payload_ok_bounds)
+    payload_too_long_1000["contactDataSet"]["contactInformation"]["dataSetInformation"][
+        "contactAddress"
+    ] = [_localized_text("b" * 1001)]
+    assert create_contact(payload_too_long_1000).validate(mode="pydantic") is False

@@ -1,8 +1,8 @@
 version: 1
 layout: repo
-lastReviewedAt: "2026-11-29"
-lastReviewedCommit: "edaeff08170b23f53aec3a5fe3fe6c904f462c9c"
-lastReviewedNote: "SDK #207: reviewed package homepage/Documentation/keywords metadata and public site links across TypeScript and Python SDK manifests and READMEs; ownership, routing, and release gates remain unchanged."
+lastReviewedAt: "2026-12-07"
+lastReviewedCommit: "c0b30ad34773e8e3cbb6eeb5d5052fbd63092217"
+lastReviewedNote: "SDK #214: reviewed Tier-2 Python/TypeScript SDK fixes and new unit-test/helper files under existing package-surface coverage globs; ownership, routing, and Docpact rules remain unchanged."
 
 catalog:
   repos:

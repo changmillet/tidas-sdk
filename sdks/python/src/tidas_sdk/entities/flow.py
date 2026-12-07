@@ -25,7 +25,7 @@ from ..core.markdown import (
     pick_text,
 )
 from .utils import default_timestamp, ensure_model, ensure_multilang
-from datetime import datetime, timezone
+from datetime import datetime
 
 
 class TidasFlow(TidasEntity[Flows]):
@@ -89,10 +89,13 @@ class TidasFlow(TidasEntity[Flows]):
             "data_entry_by",
             FlowDataSetAdministrativeInformationDataEntryBy,
         )
-        if not data_entry.common_time_stamp:
+        ts = getattr(data_entry, "common_time_stamp", None)
+        if ts is None:
             data_entry.common_time_stamp = default_timestamp()
-        elif isinstance(data_entry.common_time_stamp, str):
-            data_entry.common_time_stamp = self._parse_datetime(data_entry.common_time_stamp)
+        elif isinstance(ts, str):
+            parsed = self._parse_datetime(ts)
+            if parsed is not None:
+                data_entry.common_time_stamp = parsed
         ensure_model(
             admin,
             "publication_and_ownership",
@@ -309,12 +312,14 @@ class TidasFlow(TidasEntity[Flows]):
         return lines
 
     @staticmethod
-    def _parse_datetime(value: str) -> datetime:
+    def _parse_datetime(value: str) -> datetime | None:
+        if "T" not in value and "t" not in value:
+            return None
         text = value.replace("Z", "+00:00")
         try:
             return datetime.fromisoformat(text)
         except Exception:
-            return datetime.now(timezone.utc)
+            return None
 
     def _methodology(self, dataset: FlowsFlowDataSet | None) -> str | None:
         if not dataset:

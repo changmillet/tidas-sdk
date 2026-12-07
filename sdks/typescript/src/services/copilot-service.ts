@@ -17,7 +17,7 @@ import {
 } from '../core/factories';
 import { suggestEntireObject } from '../core/copilot/ai';
 import type { ModelConfig } from '../core/copilot/ai';
-import { generateDiffHTML, generateDiffSummary } from '../utils/diff';
+import { generateDiffHTML, generateDiffSummary } from '../utils/diff-core';
 
 /**
  * Supported data types for suggestions

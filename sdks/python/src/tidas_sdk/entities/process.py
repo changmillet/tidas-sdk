@@ -29,7 +29,7 @@ from ..generated.tidas_processes import (
 )
 from ..core.markdown import ensure_list, format_number, join_texts, pick_short_description, pick_text
 from .utils import default_timestamp, ensure_model, ensure_multilang
-from datetime import datetime, timezone
+from datetime import datetime
 
 
 class TidasProcess(TidasEntity[Processes]):
@@ -134,10 +134,12 @@ class TidasProcess(TidasEntity[Processes]):
         admin = ensure_model(dataset, "administrative_information", ProcessesProcessDataSetAdministrativeInformation)
         data_entry = ensure_model(admin, "data_entry_by", ProcessDataSetAdministrativeInformationDataEntryBy)
         ts = getattr(data_entry, "common_time_stamp", None)
-        if isinstance(ts, str):
-            data_entry.common_time_stamp = self._parse_datetime(ts)
-        if not getattr(data_entry, "common_time_stamp", None):
+        if ts is None:
             data_entry.common_time_stamp = default_timestamp()
+        elif isinstance(ts, str):
+            parsed = self._parse_datetime(ts)
+            if parsed is not None:
+                data_entry.common_time_stamp = parsed
         ensure_model(admin, "publication_and_ownership", ProcessDataSetAdministrativeInformationPublicationAndOwnership)
 
         ensure_model(dataset, "modelling_and_validation", ProcessesProcessDataSetModellingAndValidation)
@@ -423,9 +425,11 @@ class TidasProcess(TidasEntity[Processes]):
         return inputs[:10], outputs[:10]
 
     @staticmethod
-    def _parse_datetime(value: str) -> datetime:
+    def _parse_datetime(value: str) -> datetime | None:
+        if "T" not in value and "t" not in value:
+            return None
         text = value.replace("Z", "+00:00")
         try:
             return datetime.fromisoformat(text)
         except Exception:
-            return datetime.now(timezone.utc)
+            return None
