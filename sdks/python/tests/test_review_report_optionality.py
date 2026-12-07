@@ -6,6 +6,11 @@ import pytest
 from jsonschema import Draft7Validator, RefResolver
 from pydantic import ValidationError
 
+from tidas_sdk import create_process
+from tidas_sdk.generated.tidas_lciamethods import (
+    ValidationReviewItem,
+    ValidationReviewOption0,
+)
 from tidas_sdk.generated.tidas_processes import (
     ProcessDataSetModellingAndValidationValidation,
     ProcessReview,
@@ -106,6 +111,58 @@ def test_other_completed_review_fields_remain_required(dataset_type: str) -> Non
         assert field in messages
 
 
+def test_process_review_pydantic_enforces_conditional_required_fields() -> None:
+    assert ProcessReview.model_validate({"@type": "Not reviewed"}).type == "Not reviewed"
+    assert ProcessReview.model_validate(_review("processes")).type == "Independent external review"
+
+    with pytest.raises(ValidationError) as exc_info:
+        ProcessReview.model_validate({"@type": "Independent external review"})
+    rendered = str(exc_info.value)
+    for field in (
+        "common:scope",
+        "common:reviewDetails",
+        "common:referenceToNameOfReviewerAndInstitution",
+    ):
+        assert field in rendered
+
+    with pytest.raises(ValidationError, match="common:reviewDetails"):
+        ProcessReview.model_validate({**_review("processes"), "common:reviewDetails": []})
+
+    control_path = Path(__file__).resolve().parents[3] / "test-data" / "process-exchange-amount-control.json"
+    process_payload = json.loads(control_path.read_text(encoding="utf-8"))
+    process_payload["processDataSet"]["modellingAndValidation"]["validation"]["review"] = {
+        "@type": "Independent external review"
+    }
+    process = create_process(process_payload)
+    assert process.validate(mode="pydantic") is False
+
+
+@pytest.mark.parametrize("review_model", [ValidationReviewOption0, ValidationReviewItem])
+def test_lcia_review_pydantic_enforces_conditional_required_fields(review_model: Any) -> None:
+    assert review_model.model_validate({"@type": "Not reviewed"}).type == "Not reviewed"
+    assert review_model.model_validate(_review("lciamethods")).type == "Independent external review"
+
+    scope_alias_review = {
+        **{k: v for k, v in _review("lciamethods").items() if k != "common:scope"},
+        "scope": {
+            "@name": "Documentation",
+            "method": {"@name": "Expert judgement"},
+        },
+    }
+    assert review_model.model_validate(scope_alias_review).type == "Independent external review"
+
+    with pytest.raises(ValidationError) as exc_info:
+        review_model.model_validate({"@type": "Independent external review"})
+    rendered = str(exc_info.value)
+    for field in (
+        "common:reviewDetails",
+        "common:referenceToNameOfReviewerAndInstitution",
+        "scope",
+        "common:scope",
+    ):
+        assert field in rendered
+
+
 def test_process_review_accepts_singleton_and_ordered_non_empty_arrays() -> None:
     first = {"@type": "Not reviewed"}
     second = {"@type": "Not reviewed"}
@@ -147,3 +204,55 @@ def test_process_review_reports_invalid_second_item_at_index_one() -> None:
         "common:referenceToNameOfReviewerAndInstitution",
     ):
         assert field in messages
+
+
+def test_process_review_pydantic_enforces_conditional_required_fields() -> None:
+    assert ProcessReview.model_validate({"@type": "Not reviewed"}).type == "Not reviewed"
+    assert ProcessReview.model_validate(_review("processes")).type == "Independent external review"
+
+    with pytest.raises(ValidationError) as exc_info:
+        ProcessReview.model_validate({"@type": "Independent external review"})
+    rendered = str(exc_info.value)
+    for field in (
+        "common:scope",
+        "common:reviewDetails",
+        "common:referenceToNameOfReviewerAndInstitution",
+    ):
+        assert field in rendered
+
+    with pytest.raises(ValidationError, match="common:reviewDetails"):
+        ProcessReview.model_validate({**_review("processes"), "common:reviewDetails": []})
+
+    control_path = Path(__file__).resolve().parents[3] / "test-data" / "process-exchange-amount-control.json"
+    process_payload = json.loads(control_path.read_text(encoding="utf-8"))
+    process_payload["processDataSet"]["modellingAndValidation"]["validation"]["review"] = {
+        "@type": "Independent external review"
+    }
+    process = create_process(process_payload)
+    assert process.validate(mode="pydantic") is False
+
+
+@pytest.mark.parametrize("review_model", [ValidationReviewOption0, ValidationReviewItem])
+def test_lcia_review_pydantic_enforces_conditional_required_fields(review_model: Any) -> None:
+    assert review_model.model_validate({"@type": "Not reviewed"}).type == "Not reviewed"
+    assert review_model.model_validate(_review("lciamethods")).type == "Independent external review"
+
+    scope_alias_review = {
+        **{k: v for k, v in _review("lciamethods").items() if k != "common:scope"},
+        "scope": {
+            "@name": "Documentation",
+            "method": {"@name": "Expert judgement"},
+        },
+    }
+    assert review_model.model_validate(scope_alias_review).type == "Independent external review"
+
+    with pytest.raises(ValidationError) as exc_info:
+        review_model.model_validate({"@type": "Independent external review"})
+    rendered = str(exc_info.value)
+    for field in (
+        "common:reviewDetails",
+        "common:referenceToNameOfReviewerAndInstitution",
+        "scope",
+        "common:scope",
+    ):
+        assert field in rendered

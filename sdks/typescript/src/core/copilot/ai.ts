@@ -49,8 +49,12 @@ export type ModelConfig = {
   timeoutMs?: number;
 };
 
+function readEnv(name: string): string | undefined {
+  return typeof process !== 'undefined' ? process.env?.[name] : undefined;
+}
+
 function getConfiguredApiKey(modelConfig: ModelConfig): string {
-  const apiKey = modelConfig.apiKey || process.env.OPENAI_API_KEY;
+  const apiKey = modelConfig.apiKey || readEnv('OPENAI_API_KEY');
   if (!apiKey) {
     throw new Error('Missing OPENAI_API_KEY environment variable');
   }
@@ -61,7 +65,7 @@ function getConfiguredBaseUrl(modelConfig: ModelConfig): string {
   return (
     modelConfig.baseURL ||
     modelConfig.baseUrl ||
-    process.env.OPENAI_BASE_URL ||
+    readEnv('OPENAI_BASE_URL') ||
     DEFAULT_OPENAI_BASE_URL
   );
 }
@@ -69,7 +73,7 @@ function getConfiguredBaseUrl(modelConfig: ModelConfig): string {
 function getConfiguredModel(modelConfig: ModelConfig): string {
   return (
     modelConfig.model ||
-    process.env.OPENAI_CHAT_MODEL ||
+    readEnv('OPENAI_CHAT_MODEL') ||
     DEFAULT_OPENAI_CHAT_MODEL
   );
 }

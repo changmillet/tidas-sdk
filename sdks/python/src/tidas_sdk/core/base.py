@@ -7,9 +7,11 @@ from __future__ import annotations
 from collections.abc import Mapping, MutableSequence
 from copy import deepcopy
 from dataclasses import dataclass
+from datetime import datetime
 from functools import lru_cache
 import json
 from pathlib import Path
+import re
 from typing import (
     Any,
     ClassVar,
@@ -38,11 +40,27 @@ from .multilang import MultiLangList, deep_wrap_multilang, validate_multilang_en
 from tidas_sdk.schemas import load_schema, load_schema_store, schema_exists
 
 _FORMAT_CHECKER = FormatChecker()
+_RFC3339_DATETIME_RE = re.compile(
+    r"^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:[Zz]|[+-]\d{2}:\d{2})$"
+)
 
 
 @_FORMAT_CHECKER.checks("cas-number")
 def _is_jsonschema_cas_number(value: object) -> bool:
     return not isinstance(value, str) or is_valid_cas_number(value)
+
+
+@_FORMAT_CHECKER.checks("date-time")
+def _is_jsonschema_date_time(value: object) -> bool:
+    if not isinstance(value, str):
+        return True
+    if not _RFC3339_DATETIME_RE.fullmatch(value):
+        return False
+    try:
+        datetime.fromisoformat(value.replace("Z", "+00:00").replace("z", "+00:00"))
+    except ValueError:
+        return False
+    return True
 
 
 class TidasBaseModel(BaseModel):
@@ -136,7 +154,10 @@ def _compile_fast_jsonschema_definition(
         fastjsonschema.compile(
             schema,
             handlers=_fast_jsonschema_handlers(),
-            formats={"cas-number": _is_jsonschema_cas_number},
+            formats={
+                "cas-number": _is_jsonschema_cas_number,
+                "date-time": _is_jsonschema_date_time,
+            },
             use_default=False,
         ),
     )
@@ -239,6 +260,7 @@ class TidasEntity(Generic[ModelT]):
         """
         Convenience helper for writing JSON payloads.
         """
+        kwargs.setdefault("mode", "json")
         payload = self.to_json(**kwargs)
         return json.dumps(payload, ensure_ascii=False, indent=2)
 
@@ -248,7 +270,7 @@ class TidasEntity(Generic[ModelT]):
         """
         from tidas_sdk.xml.serializer import dataset_to_xml
 
-        return dataset_to_xml(self.to_json())
+        return dataset_to_xml(self.to_json(mode="json"))
 
     def ensure_defaults(self) -> None:  # pragma: no cover - overridden by subclasses
         """

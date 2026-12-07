@@ -1,7 +1,9 @@
+import json
 from pathlib import Path
 from typing import Any
 
-from tidas_sdk import TidasProcess, create_process_from_xml
+from tidas_sdk import TidasProcess, create_process, create_process_from_xml
+from tidas_sdk.xml.parser import dataset_from_xml
 
 
 SAMPLE_XML = """<?xml version="1.0" encoding="UTF-8"?>
@@ -72,3 +74,50 @@ def test_factory_create_process_from_xml(tmp_path: Path) -> None:
         )
         == "Sample Process"
     )
+
+
+def test_single_exchange_process_xml_roundtrips_and_validates() -> None:
+    control_path = (
+        Path(__file__).resolve().parents[3]
+        / "test-data"
+        / "process-exchange-amount-control.json"
+    )
+    payload = json.loads(control_path.read_text(encoding="utf-8"))
+    payload["processDataSet"]["exchanges"]["exchange"] = [
+        payload["processDataSet"]["exchanges"]["exchange"][0]
+    ]
+
+    process = create_process(payload)
+    xml_output = process.to_xml()
+    assert xml_output.count("<exchange ") == 1
+
+    reloaded = TidasProcess.from_xml(xml_output)
+    reloaded_exchanges = reloaded.to_json(mode="json")["processDataSet"]["exchanges"]["exchange"]
+    assert isinstance(reloaded_exchanges, list)
+    assert len(reloaded_exchanges) == 1
+    assert reloaded.validate(mode="pydantic") is True
+
+    validated = TidasProcess.from_xml(xml_output, validate_on_init=True)
+    assert validated.validate(mode="both") is True
+
+
+def test_single_elementary_flow_category_xml_remains_list() -> None:
+    parsed = dataset_from_xml(
+        """<?xml version="1.0" encoding="UTF-8"?>
+<flowDataSet xmlns="http://lca.jrc.it/ILCD/Flow" xmlns:common="http://lca.jrc.it/ILCD/Common">
+  <flowInformation>
+    <dataSetInformation>
+      <classificationInformation>
+        <common:elementaryFlowCategorization>
+          <common:category level="0" catId="1">Emissions</common:category>
+        </common:elementaryFlowCategorization>
+      </classificationInformation>
+    </dataSetInformation>
+  </flowInformation>
+</flowDataSet>"""
+    )
+    categories = parsed["flowDataSet"]["flowInformation"]["dataSetInformation"][
+        "classificationInformation"
+    ]["common:elementaryFlowCategorization"]["common:category"]
+    assert isinstance(categories, list)
+    assert len(categories) == 1

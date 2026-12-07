@@ -41,6 +41,10 @@ class TidasGlobalConfig {
    * Load configuration from environment variables
    */
   loadFromEnvironment(): void {
+    if (typeof process === 'undefined' || !process?.env) {
+      return;
+    }
+
     const envMode = process.env.TIDAS_VALIDATION_MODE as ValidationMode;
     if (envMode && ['strict', 'weak', 'ignore'].includes(envMode)) {
       this._defaultValidationConfig.mode = envMode;

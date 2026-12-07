@@ -4,6 +4,7 @@ XML serialization helpers.
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from datetime import date, datetime, time
 from typing import Any
 from xml.sax.saxutils import escape
 
@@ -99,6 +100,13 @@ def _escape_text(value: Any) -> str:
         return ""
     if isinstance(value, bool):
         return "true" if value else "false"
+    if isinstance(value, datetime):
+        iso = value.isoformat()
+        if iso.endswith("+00:00"):
+            iso = f"{iso[:-6]}Z"
+        return escape(iso, {"'": "&apos;", '"': "&quot;"})
+    if isinstance(value, (date, time)):
+        return escape(value.isoformat(), {"'": "&apos;", '"': "&quot;"})
     return escape(str(value), {"'": "&apos;", '"': "&quot;"})
 
 

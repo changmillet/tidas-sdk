@@ -351,33 +351,63 @@ export function collectFlowSchemaGapIssues(
   );
 
   if (dataSetType === 'Product flow') {
-    const classes = asRecord(
-      classificationInformation?.['common:classification']
-    )?.['common:class'];
-    return collectFlowClassificationStructureIssues(
-      classes,
-      category,
-      filePath,
-      'flowDataSet/flowInformation/dataSetInformation/classificationInformation/common:classification/common:class',
-      '@classId'
+    const rawClassifications =
+      classificationInformation?.['common:classification'];
+    const classifications = ensureArray(rawClassifications);
+    const isArray = Array.isArray(rawClassifications);
+    return classifications.flatMap((classification, index) =>
+      collectFlowClassificationStructureIssues(
+        asRecord(classification)?.['common:class'],
+        category,
+        filePath,
+        isArray
+          ? `flowDataSet/flowInformation/dataSetInformation/classificationInformation/common:classification/${index}/common:class`
+          : 'flowDataSet/flowInformation/dataSetInformation/classificationInformation/common:classification/common:class',
+        '@classId'
+      )
     );
   }
 
   if (dataSetType === 'Elementary flow') {
-    const categories = asRecord(
-      classificationInformation?.['common:elementaryFlowCategorization']
-    )?.['common:category'];
-
-    return collectFlowClassificationStructureIssues(
-      categories,
-      category,
-      filePath,
-      'flowDataSet/flowInformation/dataSetInformation/classificationInformation/common:elementaryFlowCategorization/common:category',
-      '@catId'
+    const rawCategorizations =
+      classificationInformation?.['common:elementaryFlowCategorization'];
+    const categorizations = ensureArray(rawCategorizations);
+    const isArray = Array.isArray(rawCategorizations);
+    return categorizations.flatMap((categorization, index) =>
+      collectFlowClassificationStructureIssues(
+        asRecord(categorization)?.['common:category'],
+        category,
+        filePath,
+        isArray
+          ? `flowDataSet/flowInformation/dataSetInformation/classificationInformation/common:elementaryFlowCategorization/${index}/common:category`
+          : 'flowDataSet/flowInformation/dataSetInformation/classificationInformation/common:elementaryFlowCategorization/common:category',
+        '@catId'
+      )
     );
   }
 
   return [];
+}
+
+function pushClassificationHierarchyIssues(
+  issues: ValidationIssue[],
+  category: string,
+  filePath: string,
+  result: ClassificationValidationResult
+) {
+  if (!result.valid) {
+    issues.push(
+      ...(result.errors ?? []).map((message) =>
+        makeIssue(
+          category,
+          filePath,
+          '<root>',
+          message,
+          'classification_hierarchy_error'
+        )
+      )
+    );
+  }
 }
 
 export function collectClassificationIssues(
@@ -399,56 +429,46 @@ export function collectClassificationIssues(
         : undefined;
 
       if (dataSetType === 'Product flow') {
-        const items = asRecord(
+        const classifications = ensureArray(
           asRecord(
             asRecord(asRecord(flowDataSet?.flowInformation)?.dataSetInformation)
               ?.classificationInformation
           )?.['common:classification']
-        )?.['common:class'];
+        );
 
-        if (Array.isArray(items)) {
-          const result = validateProductFlowsClassificationHierarchy(
-            items.filter((item): item is Record<string, unknown> =>
-              Boolean(asRecord(item))
-            )
-          );
-          if (!result.valid) {
-            issues.push(
-              ...(result.errors ?? []).map((message) =>
-                makeIssue(
-                  category,
-                  filePath,
-                  '<root>',
-                  message,
-                  'classification_hierarchy_error'
+        for (const classification of classifications) {
+          const items = asRecord(classification)?.['common:class'];
+          if (Array.isArray(items)) {
+            pushClassificationHierarchyIssues(
+              issues,
+              category,
+              filePath,
+              validateProductFlowsClassificationHierarchy(
+                items.filter((item): item is Record<string, unknown> =>
+                  Boolean(asRecord(item))
                 )
               )
             );
           }
         }
       } else if (dataSetType === 'Elementary flow') {
-        const items = asRecord(
+        const categorizations = ensureArray(
           asRecord(
             asRecord(asRecord(flowDataSet?.flowInformation)?.dataSetInformation)
               ?.classificationInformation
           )?.['common:elementaryFlowCategorization']
-        )?.['common:category'];
+        );
 
-        if (Array.isArray(items)) {
-          const result = validateElementaryFlowsClassificationHierarchy(
-            items.filter((item): item is Record<string, unknown> =>
-              Boolean(asRecord(item))
-            )
-          );
-          if (!result.valid) {
-            issues.push(
-              ...(result.errors ?? []).map((message) =>
-                makeIssue(
-                  category,
-                  filePath,
-                  '<root>',
-                  message,
-                  'classification_hierarchy_error'
+        for (const categorization of categorizations) {
+          const items = asRecord(categorization)?.['common:category'];
+          if (Array.isArray(items)) {
+            pushClassificationHierarchyIssues(
+              issues,
+              category,
+              filePath,
+              validateElementaryFlowsClassificationHierarchy(
+                items.filter((item): item is Record<string, unknown> =>
+                  Boolean(asRecord(item))
                 )
               )
             );
@@ -456,89 +476,76 @@ export function collectClassificationIssues(
         }
       }
     } else if (category === 'processes') {
-      const items = asRecord(
+      const classifications = ensureArray(
         asRecord(
-          asRecord(asRecord(root?.processDataSet)?.processInformation)
-            ?.dataSetInformation
-        )?.classificationInformation
-      )?.['common:classification'];
+          asRecord(
+            asRecord(asRecord(root?.processDataSet)?.processInformation)
+              ?.dataSetInformation
+          )?.classificationInformation
+        )?.['common:classification']
+      );
 
-      const classes = asRecord(items)?.['common:class'];
-      if (Array.isArray(classes)) {
-        const result = validateProcessesClassificationHierarchy(
-          classes.filter((item): item is Record<string, unknown> =>
-            Boolean(asRecord(item))
-          )
-        );
-        if (!result.valid) {
-          issues.push(
-            ...(result.errors ?? []).map((message) =>
-              makeIssue(
-                category,
-                filePath,
-                '<root>',
-                message,
-                'classification_hierarchy_error'
+      for (const classification of classifications) {
+        const classes = asRecord(classification)?.['common:class'];
+        if (Array.isArray(classes)) {
+          pushClassificationHierarchyIssues(
+            issues,
+            category,
+            filePath,
+            validateProcessesClassificationHierarchy(
+              classes.filter((item): item is Record<string, unknown> =>
+                Boolean(asRecord(item))
               )
             )
           );
         }
       }
     } else if (category === 'lifecyclemodels') {
-      const items = asRecord(
+      const classifications = ensureArray(
         asRecord(
-          asRecord(root?.lifecycleModelDataSet)?.lifecycleModelInformation
-        )?.dataSetInformation
-      )?.classificationInformation;
+          asRecord(
+            asRecord(
+              asRecord(root?.lifeCycleModelDataSet)?.lifeCycleModelInformation
+            )?.dataSetInformation
+          )?.classificationInformation
+        )?.['common:classification']
+      );
 
-      const classes = asRecord(asRecord(items)?.['common:classification'])?.[
-        'common:class'
-      ];
-      if (Array.isArray(classes)) {
-        const result = validateProcessesClassificationHierarchy(
-          classes.filter((item): item is Record<string, unknown> =>
-            Boolean(asRecord(item))
-          )
-        );
-        if (!result.valid) {
-          issues.push(
-            ...(result.errors ?? []).map((message) =>
-              makeIssue(
-                category,
-                filePath,
-                '<root>',
-                message,
-                'classification_hierarchy_error'
+      for (const classification of classifications) {
+        const classes = asRecord(classification)?.['common:class'];
+        if (Array.isArray(classes)) {
+          pushClassificationHierarchyIssues(
+            issues,
+            category,
+            filePath,
+            validateProcessesClassificationHierarchy(
+              classes.filter((item): item is Record<string, unknown> =>
+                Boolean(asRecord(item))
               )
             )
           );
         }
       }
     } else if (category === 'sources') {
-      const classes = asRecord(
+      const classifications = ensureArray(
         asRecord(
-          asRecord(asRecord(root?.sourceDataSet)?.sourceInformation)
-            ?.dataSetInformation
-        )?.classificationInformation
+          asRecord(
+            asRecord(asRecord(root?.sourceDataSet)?.sourceInformation)
+              ?.dataSetInformation
+          )?.classificationInformation
+        )?.['common:classification']
       );
-      const result = validateSourcesClassificationHierarchy(
-        asRecord(asRecord(classes)?.['common:classification'])?.[
-          'common:class'
-        ] as
-          | Array<Record<string, unknown>>
-          | Record<string, unknown>
-          | undefined
-      );
-      if (!result.valid) {
-        issues.push(
-          ...(result.errors ?? []).map((message) =>
-            makeIssue(
-              category,
-              filePath,
-              '<root>',
-              message,
-              'classification_hierarchy_error'
-            )
+
+      for (const classification of classifications) {
+        pushClassificationHierarchyIssues(
+          issues,
+          category,
+          filePath,
+          validateSourcesClassificationHierarchy(
+            asRecord(classification)?.['common:class'] as
+              | Array<Record<string, unknown>>
+              | Record<string, unknown>
+              | undefined
           )
         );
       }

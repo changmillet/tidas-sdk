@@ -47,7 +47,6 @@ FLOW_NAME_CONDITIONAL_FIELDS = {
 }
 FLOW_NAME_MODEL_NAME = "FlowInformationDataSetInformationName"
 FLOW_DATA_SET_MODEL_NAME = "FlowsFlowDataSet"
-PROCESS_REFERENCE_MODEL_NAME = "ProcessDataSetProcessInformationQuantitativeReference"
 
 
 @dataclass
@@ -66,6 +65,17 @@ class FieldDef:
     default_factory: str | None = None
     description: str | None = None
     constraints: dict[str, str] = field(default_factory=dict)
+    is_multilang: bool = False
+
+
+@dataclass(frozen=True)
+class ConditionalRequiredRule:
+    match_properties: tuple[tuple[str, tuple[Any, ...]], ...]
+    condition_required: tuple[str, ...]
+    then_required: tuple[str, ...] = ()
+    then_any_of_required: tuple[tuple[str, ...], ...] = ()
+    else_required: tuple[str, ...] = ()
+    else_any_of_required: tuple[tuple[str, ...], ...] = ()
 
 
 @dataclass
@@ -75,13 +85,14 @@ class ModelDef:
     fields: list[FieldDef] = field(default_factory=list)
     base_class: str | None = None
     excluded_required: list[list[str]] = field(default_factory=list)
+    conditional_required: list[ConditionalRequiredRule] = field(default_factory=list)
 
 
 @dataclass
 class ModuleArtifact:
     models: list[ModelDef]
     typing_imports: set[str]
-    needs_multilang: bool
+    multilang_imports: set[str]
     warnings: list[str]
     standard_imports: set[str]
     scalar_definitions_pre: list[ScalarInfo]
@@ -157,9 +168,6 @@ class SchemaGenerator:
         needs_flow_name_condition_validator = any(
             model.name == FLOW_DATA_SET_MODEL_NAME for model in artifact.models
         )
-        needs_process_reference_validator = any(
-            model.name == PROCESS_REFERENCE_MODEL_NAME for model in artifact.models
-        )
         lines = [
             '"""',
             "Auto generated file. DO NOT EDIT.",
@@ -185,14 +193,14 @@ class SchemaGenerator:
         if (
             needs_localized_text_validators
             or needs_flow_name_condition_validator
-            or needs_process_reference_validator
-            or any(model.excluded_required for model in artifact.models)
+            or any(model.excluded_required or model.conditional_required for model in artifact.models)
         ):
             pydantic_imports.append("model_validator")
         lines.append(f"from pydantic import {', '.join(pydantic_imports)}")
         lines.append("from tidas_sdk.core.base import TidasBaseModel")
-        if artifact.needs_multilang:
-            lines.append("from tidas_sdk.core.multilang import MultiLangList")
+        if artifact.multilang_imports:
+            ml_imports = ", ".join(sorted(artifact.multilang_imports))
+            lines.append(f"from tidas_sdk.core.multilang import {ml_imports}")
         lines.append("")
         for import_line in sorted(artifact.standard_imports):
             lines.append(import_line)
@@ -282,12 +290,10 @@ class SchemaGenerator:
         if flow_name_validator_lines:
             lines.append("")
             lines.extend(flow_name_validator_lines)
-        process_reference_validator_lines = cls._render_process_reference_validator(
-            model.name
-        )
-        if process_reference_validator_lines:
+        conditional_validator_lines = cls._render_conditional_required_validator(model)
+        if conditional_validator_lines:
             lines.append("")
-            lines.extend(process_reference_validator_lines)
+            lines.extend(conditional_validator_lines)
 
         if model.excluded_required:
             lines.extend([
@@ -336,7 +342,7 @@ class SchemaGenerator:
             "                ('treatmentStandardsRoutes', name.treatment_standards_routes),",
             "                ('mixAndLocationTypes', name.mix_and_location_types),",
             "            )",
-            "            if value is None",
+            "            if not value",
             "        ]",
             "        if missing:",
             "            raise ValueError(",
@@ -347,20 +353,77 @@ class SchemaGenerator:
         ]
 
     @staticmethod
-    def _render_process_reference_validator(model_name: str) -> list[str]:
-        if model_name != PROCESS_REFERENCE_MODEL_NAME:
+    def _render_conditional_required_validator(model: ModelDef) -> list[str]:
+        if not model.conditional_required:
             return []
 
-        return [
+        multilang_fields = {f.alias for f in model.fields if f.is_multilang}
+
+        def present_expr(alias: str) -> str:
+            attr = f"self.{to_field_name(alias)}"
+            return f"bool({attr})" if alias in multilang_fields else f"{attr} is not None"
+
+        def branch_check_lines(
+            indent: str,
+            req_aliases: tuple[str, ...],
+            any_of_branches: tuple[tuple[str, ...], ...],
+        ) -> list[str]:
+            branch_lines: list[str] = []
+            for alias in req_aliases:
+                branch_lines.append(f"{indent}if not ({present_expr(alias)}):")
+                branch_lines.append(f"{indent}    missing.append({alias!r})")
+            if any_of_branches:
+                clauses = [
+                    " and ".join(present_expr(alias) for alias in branch)
+                    for branch in any_of_branches
+                ]
+                condition = " or ".join(f"({clause})" for clause in clauses)
+                label = " or ".join(" + ".join(branch) for branch in any_of_branches)
+                branch_lines.append(f"{indent}if not ({condition}):")
+                branch_lines.append(f"{indent}    missing.append({label!r})")
+            return branch_lines
+
+        lines = [
             "    @model_validator(mode='after')",
-            f"    def _validate_quantitative_reference(self) -> '{model_name}':",
-            "        if self.type == 'Reference flow(s)':",
-            "            if self.reference_to_reference_flow is None:",
-            "                raise ValueError('Reference flow(s) requires referenceToReferenceFlow')",
-            "        elif not self.functional_unit_or_other:",
-            "            raise ValueError(f'{self.type} requires functionalUnitOrOther')",
-            "        return self",
+            f"    def _validate_conditional_required(self) -> '{model.name}':",
+            "        missing: list[str] = []",
         ]
+        for rule in model.conditional_required:
+            cond_parts: list[str] = []
+            for prop_alias, allowed in rule.match_properties:
+                attr = f"self.{to_field_name(prop_alias)}"
+                if prop_alias in rule.condition_required:
+                    cond_parts.append(f"({attr} is not None and {attr} in {allowed!r})")
+                else:
+                    cond_parts.append(f"({attr} is None or {attr} in {allowed!r})")
+            for req_alias in rule.condition_required:
+                if not any(prop == req_alias for prop, _ in rule.match_properties):
+                    cond_parts.append(f"({present_expr(req_alias)})")
+            cond_expr = " and ".join(cond_parts) or "True"
+            then_lines = branch_check_lines(
+                "            ", rule.then_required, rule.then_any_of_required
+            )
+            else_lines = branch_check_lines(
+                "            ", rule.else_required, rule.else_any_of_required
+            )
+            if then_lines and else_lines:
+                lines.append(f"        if {cond_expr}:")
+                lines.extend(then_lines)
+                lines.append("        else:")
+                lines.extend(else_lines)
+            elif then_lines:
+                lines.append(f"        if {cond_expr}:")
+                lines.extend(then_lines)
+            elif else_lines:
+                lines.append(f"        if not ({cond_expr}):")
+                lines.extend(else_lines)
+
+        lines.extend([
+            "        if missing:",
+            "            raise ValueError('Conditional validation requires ' + ', '.join(missing))",
+            "        return self",
+        ])
+        return lines
 
     def _write_package_init(self) -> None:
         if not self.generated_index:
@@ -388,6 +451,8 @@ class SchemaGenerator:
 
     def _copy_schema(self, schema_path: Path) -> None:
         destination = self.schema_cache_dir / schema_path.name
+        if schema_path.resolve() == destination.resolve():
+            return
         try:
             shutil.copy2(schema_path, destination)
         except FileNotFoundError:
@@ -413,7 +478,7 @@ class SchemaConverter:
         self.model_order: list[str] = []
         self.ref_map: dict[str, str] = {}
         self.typing_imports: set[str] = set()
-        self.needs_multilang = False
+        self.multilang_imports: set[str] = set()
         self.warnings: list[str] = []
         self.standard_imports: set[str] = set()
         self.scalar_aliases: dict[str, ScalarInfo] = {}
@@ -456,7 +521,7 @@ class SchemaConverter:
         return ModuleArtifact(
             models=ordered_models,
             typing_imports=self.typing_imports,
-            needs_multilang=self.needs_multilang,
+            multilang_imports=self.multilang_imports,
             warnings=self.warnings,
             standard_imports=self.standard_imports,
             scalar_definitions_pre=[
@@ -533,6 +598,7 @@ class SchemaConverter:
             fields=fields,
             base_class=base_class,
             excluded_required=normalized["excluded_required"],
+            conditional_required=normalized["conditional_required"],
         )
 
     def _build_field(
@@ -557,9 +623,10 @@ class SchemaConverter:
             and parent_class == FLOW_NAME_MODEL_NAME
             and prop_name in FLOW_NAME_CONDITIONAL_FIELDS
         )
-        if self._is_multilang_container(prop_schema):
-            self.needs_multilang = True
-            type_hint = "MultiLangList"
+        is_multilang = self._is_multilang_container(prop_schema)
+        if is_multilang:
+            type_hint = self._multilang_field_type(prop_schema, is_required)
+            self.multilang_imports.add(type_hint)
             if is_required:
                 default_factory = None
                 default_value = "..."
@@ -567,6 +634,7 @@ class SchemaConverter:
                 default_factory = None
                 default_value = "None"
             else:
+                self.multilang_imports.add("MultiLangList")
                 default_factory = "MultiLangList"
                 default_value = None
         else:
@@ -589,6 +657,7 @@ class SchemaConverter:
             default=default_value,
             description=description,
             constraints=constraints,
+            is_multilang=is_multilang,
         )
 
     def _default_factory(self, schema: dict[str, Any]) -> str | None:
@@ -805,7 +874,7 @@ class SchemaConverter:
         scalar = self._lookup_scalar(ref)
         if scalar:
             if scalar.needs_multilang:
-                self.needs_multilang = True
+                self.multilang_imports.add("MultiLangList")
             for imp in scalar.typing_imports:
                 if imp.startswith("from ") or imp.startswith("import "):
                     self.standard_imports.add(imp)
@@ -891,6 +960,42 @@ class SchemaConverter:
         return ref.split("/")[-1] in GENERIC_MULTILANG_REF_NAMES
 
     @staticmethod
+    def _multilang_ref_name(schema: Any) -> str | None:
+        if isinstance(schema, list):
+            for item in schema:
+                name = SchemaConverter._multilang_ref_name(item)
+                if name:
+                    return name
+            return None
+        if not isinstance(schema, dict):
+            return None
+        ref = schema.get("$ref", "")
+        if isinstance(ref, str) and ref:
+            target = ref.split("/")[-1]
+            if target in GENERIC_MULTILANG_REF_NAMES:
+                return target
+        title = schema.get("title", "")
+        if isinstance(title, str) and title in GENERIC_MULTILANG_REF_NAMES:
+            return title
+        for key in ("anyOf", "oneOf"):
+            variants = schema.get(key)
+            if isinstance(variants, list):
+                name = SchemaConverter._multilang_ref_name(variants)
+                if name:
+                    return name
+        return None
+
+    @classmethod
+    def _multilang_field_type(cls, schema: dict[str, Any], is_required: bool) -> str:
+        ref_name = cls._multilang_ref_name(schema)
+        prefix = "Required" if is_required else ""
+        if ref_name == "StringMultiLang":
+            return f"{prefix}StringMultiLangList"
+        if ref_name == "STMultiLang":
+            return f"{prefix}STMultiLangList"
+        return f"{prefix}FTMultiLangList"
+
+    @staticmethod
     def _is_multilang_item(schema: dict[str, Any]) -> bool:
         if isinstance(schema, list):
             return any(
@@ -921,6 +1026,7 @@ class SchemaConverter:
         description: str | None = None
         base_class: str | None = None
         excluded_required: list[list[str]] = []
+        conditional_required: list[ConditionalRequiredRule] = []
 
         if not isinstance(schema, dict):
             return {
@@ -929,6 +1035,7 @@ class SchemaConverter:
                 "description": description,
                 "base_class": base_class,
                 "excluded_required": excluded_required,
+                "conditional_required": conditional_required,
             }
 
         if isinstance(schema.get("description"), str):
@@ -949,6 +1056,9 @@ class SchemaConverter:
                     )
                     required |= normalized_ref["required"]
                     excluded_required.extend(normalized_ref["excluded_required"])
+                    for rule in normalized_ref["conditional_required"]:
+                        if rule not in conditional_required:
+                            conditional_required.append(rule)
                     if not description:
                         description = normalized_ref["description"]
                     if normalized_ref["base_class"] and not base_class:
@@ -964,6 +1074,9 @@ class SchemaConverter:
                 )
                 required |= normalized["required"]
                 excluded_required.extend(normalized["excluded_required"])
+                for rule in normalized["conditional_required"]:
+                    if rule not in conditional_required:
+                        conditional_required.append(rule)
                 if not description:
                     description = normalized["description"]
                 if normalized["base_class"] and not base_class:
@@ -979,13 +1092,90 @@ class SchemaConverter:
             if isinstance(keys, list) and all(isinstance(key, str) for key in keys):
                 excluded_required.append(keys)
 
+        conditional_rule = self._extract_conditional_required_rule(schema)
+        if conditional_rule is not None and conditional_rule not in conditional_required:
+            conditional_required.append(conditional_rule)
+
         return {
             "properties": properties,
             "required": required,
             "description": description,
             "base_class": base_class,
             "excluded_required": excluded_required,
+            "conditional_required": conditional_required,
         }
+
+    @staticmethod
+    def _extract_required_branch(
+        branch: Any,
+    ) -> tuple[tuple[str, ...], tuple[tuple[str, ...], ...]] | None:
+        if branch is None:
+            return (), ()
+        if not isinstance(branch, dict):
+            return None
+        allowed_keys = {"required", "anyOf", "$comment", "description"}
+        if not set(branch) <= allowed_keys:
+            return None
+        req_raw = branch.get("required", [])
+        if not isinstance(req_raw, list) or not all(isinstance(k, str) for k in req_raw):
+            return None
+        any_of_groups: list[tuple[str, ...]] = []
+        if "anyOf" in branch:
+            any_of_raw = branch["anyOf"]
+            if not isinstance(any_of_raw, list) or not any_of_raw:
+                return None
+            for option in any_of_raw:
+                if not isinstance(option, dict) or not set(option) <= {"required", "$comment"}:
+                    return None
+                opt_req = option.get("required")
+                if not isinstance(opt_req, list) or not opt_req or not all(isinstance(k, str) for k in opt_req):
+                    return None
+                any_of_groups.append(tuple(opt_req))
+        return tuple(req_raw), tuple(any_of_groups)
+
+    @classmethod
+    def _extract_conditional_required_rule(
+        cls, schema: dict[str, Any]
+    ) -> ConditionalRequiredRule | None:
+        if_schema = schema.get("if")
+        if not isinstance(if_schema, dict):
+            return None
+        if "then" not in schema and "else" not in schema:
+            return None
+        if not set(if_schema) <= {"properties", "required", "$comment", "description"}:
+            return None
+        if_props = if_schema.get("properties")
+        if not isinstance(if_props, dict) or not if_props:
+            return None
+        match_properties: list[tuple[str, tuple[Any, ...]]] = []
+        for prop_alias, prop_cond in if_props.items():
+            if not isinstance(prop_cond, dict):
+                return None
+            if set(prop_cond) == {"const"}:
+                match_properties.append((prop_alias, (prop_cond["const"],)))
+            elif set(prop_cond) == {"enum"} and isinstance(prop_cond["enum"], list):
+                match_properties.append((prop_alias, tuple(prop_cond["enum"])))
+            else:
+                return None
+        cond_req_raw = if_schema.get("required", [])
+        if not isinstance(cond_req_raw, list) or not all(isinstance(k, str) for k in cond_req_raw):
+            return None
+        then_parsed = cls._extract_required_branch(schema.get("then"))
+        else_parsed = cls._extract_required_branch(schema.get("else"))
+        if then_parsed is None or else_parsed is None:
+            return None
+        then_req, then_any_of = then_parsed
+        else_req, else_any_of = else_parsed
+        if not (then_req or then_any_of or else_req or else_any_of):
+            return None
+        return ConditionalRequiredRule(
+            match_properties=tuple(match_properties),
+            condition_required=tuple(cond_req_raw),
+            then_required=then_req,
+            then_any_of_required=then_any_of,
+            else_required=else_req,
+            else_any_of_required=else_any_of,
+        )
 
     def _resolve_local_ref_schema(self, ref: str) -> dict[str, Any] | None:
         if not ref.startswith("#/$defs/"):
@@ -1251,7 +1441,7 @@ CommonOther = Annotated[dict[str, AnyXmlElement], AfterValidator(_validate_commo
         self.global_scalars[name] = scalar
         self.global_scalars[pointer] = scalar
         if scalar.needs_multilang:
-            self.needs_multilang = True
+            self.multilang_imports.add("MultiLangList")
         for imp in scalar.typing_imports:
             if imp.startswith("from ") or imp.startswith("import "):
                 self.standard_imports.add(imp)

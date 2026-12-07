@@ -8,7 +8,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, model_validator
 from tidas_sdk.core.base import TidasBaseModel
-from tidas_sdk.core.multilang import MultiLangList
+from tidas_sdk.core.multilang import FTMultiLangList, MultiLangList, RequiredFTMultiLangList, RequiredStringMultiLangList, StringMultiLangList
 
 from .tidas_data_types import CommonOther
 from .tidas_data_types import DateTime
@@ -23,10 +23,10 @@ from pydantic import AfterValidator
 
 class LifeCycleModelInformationDataSetInformationName(TidasBaseModel):
     """General descriptive, specifying, structured name of the Life cycle model data set. Note: Ensure proper name structuring and observe restriction to 100 characters for each of the four name fields."""
-    base_name: MultiLangList = Field(default=..., alias='baseName', description='General descriptive name of the life cycle model and/or its main good(s), service(s) and/or functions delivered.')
-    treatment_standards_routes: MultiLangList = Field(default=..., alias='treatmentStandardsRoutes', description='Specifying information on the good, service, or function delivered by the life cycle model in technical term(s): treatment received, standard fulfilled, product quality, use information, production route name, educt name, primary / secondary etc. Separated by commata.')
-    mix_and_location_types: MultiLangList = Field(default=..., alias='mixAndLocationTypes', description='Specifying information on the good, service, or function, whether being a production mix or consumption mix, location type of availability (such as e.g. "to consumer" or "at plant"). Separated by commata. May include information of excluded life cycle stages, if any.')
-    functional_unit_flow_properties: MultiLangList = Field(default_factory=MultiLangList, alias='functionalUnitFlowProperties', description='Further, quantitative specifying information on the good, service or function in technical term(s): qualifying constituent(s)-content and / or energy-content per unit etc. as appropriate. Separated by commata. (Note: non-qualifying flow properties, CAS No, Synonyms, Chemical formulas etc. are to be documented exclusively in the "Flow data set" of the reference flow of this life cycle model.)')
+    base_name: RequiredStringMultiLangList = Field(default=..., alias='baseName', description='General descriptive name of the life cycle model and/or its main good(s), service(s) and/or functions delivered.')
+    treatment_standards_routes: RequiredStringMultiLangList = Field(default=..., alias='treatmentStandardsRoutes', description='Specifying information on the good, service, or function delivered by the life cycle model in technical term(s): treatment received, standard fulfilled, product quality, use information, production route name, educt name, primary / secondary etc. Separated by commata.')
+    mix_and_location_types: RequiredStringMultiLangList = Field(default=..., alias='mixAndLocationTypes', description='Specifying information on the good, service, or function, whether being a production mix or consumption mix, location type of availability (such as e.g. "to consumer" or "at plant"). Separated by commata. May include information of excluded life cycle stages, if any.')
+    functional_unit_flow_properties: StringMultiLangList = Field(default_factory=MultiLangList, alias='functionalUnitFlowProperties', description='Further, quantitative specifying information on the good, service or function in technical term(s): qualifying constituent(s)-content and / or energy-content per unit etc. as appropriate. Separated by commata. (Note: non-qualifying flow properties, CAS No, Synonyms, Chemical formulas etc. are to be documented exclusively in the "Flow data set" of the reference flow of this life cycle model.)')
     common_other: CommonOther | None = Field(default=None, alias='common:other')
 
 class CommonClassItemOption0(TidasBaseModel):
@@ -77,7 +77,7 @@ class LifeCycleModelDataSetLifeCycleModelInformationDataSetInformation(TidasBase
     name: LifeCycleModelInformationDataSetInformationName = Field(default=..., alias='name', description='General descriptive, specifying, structured name of the Life cycle model data set. Note: Ensure proper name structuring and observe restriction to 100 characters for each of the four name fields.')
     classification_information: LifeCycleModelInformationDataSetInformationClassificationInformation = Field(default=..., alias='classificationInformation', description='Hierarchical or flat classification of the good, service or function that is provided by this life cycle model; typically used to structure database contents in LCA software, among other purposes. (Note: This entry is NOT required for the identification of a Life cycle model, but it should nevertheless be avoided to use identical names for Life cycle model data sets in the same class. The ILCD classifications are defined in the ILCDClassifications.xml file, for common use.)')
     reference_to_resulting_process: GlobalReferenceType | None = Field(default=None, alias='referenceToResultingProcess', description='Reference to the LCI result or partly terminated system process data set(s) that is/are generated from this model.')
-    common_general_comment: MultiLangList = Field(default_factory=MultiLangList, alias='common:generalComment', description='General information about the data set.')
+    common_general_comment: FTMultiLangList = Field(default_factory=MultiLangList, alias='common:generalComment', description='General information about the data set.')
     reference_to_external_documentation: GlobalReferenceType | None = Field(default=None, alias='referenceToExternalDocumentation', description='"Source data set(s)" of detailed LCI or LCA study or other study on the process or product represented by this data set, as well as documents / files with overarching documentative information on technology, geographical and / or time aspects etc. on the level of the life cycle model. (Note: can indirectly reference to electronic and online files.)')
     common_other: CommonOther | None = Field(default=None, alias='common:other')
 
@@ -88,11 +88,11 @@ class LifeCycleModelDataSetLifeCycleModelInformationQuantitativeReference(TidasB
 
 class GroupDeclarationsGroupOption0(TidasBaseModel):
     id: str = Field(default=..., alias='@id', pattern='^-?\\d+$')
-    group_name: MultiLangList = Field(default_factory=MultiLangList, alias='groupName')
+    group_name: StringMultiLangList = Field(default_factory=MultiLangList, alias='groupName')
 
 class GroupDeclarationsGroupItem(TidasBaseModel):
     id: str = Field(default=..., alias='@id', pattern='^-?\\d+$')
-    group_name: MultiLangList = Field(default_factory=MultiLangList, alias='groupName')
+    group_name: StringMultiLangList = Field(default_factory=MultiLangList, alias='groupName')
 
 class LifeCycleModelInformationTechnologyGroupDeclarations(TidasBaseModel):
     """Section to define groups to which process instances can declare to belong to, in the context of this Life cycle model data set. Groups are user-defined and could be e.g. life cycle stages, foreground/background, ..."""
@@ -287,18 +287,18 @@ class LifecyclemodelsLifeCycleModelDataSetLifeCycleModelInformation(TidasBaseMod
 
 class LifeCycleModelDataSetModellingAndValidationDataSourcesTreatmentEtc(TidasBaseModel):
     """Data selection, completeness, and treatment principles and procedures, data sources and market coverage information."""
-    use_advice_for_data_set: MultiLangList = Field(default_factory=MultiLangList, alias='useAdviceForDataSet', description='Specific methodological advice for data set users that requires attention. E.g. on inclusion/exclusion of whole life cycle stages, specific use phase behavior to be modelled, and other methodological advices.')
+    use_advice_for_data_set: FTMultiLangList = Field(default_factory=MultiLangList, alias='useAdviceForDataSet', description='Specific methodological advice for data set users that requires attention. E.g. on inclusion/exclusion of whole life cycle stages, specific use phase behavior to be modelled, and other methodological advices.')
     common_other: CommonOther | None = Field(default=None, alias='common:other')
 
 class ValidationReviewOption0(TidasBaseModel):
     common_reference_to_name_of_reviewer_and_institution: GlobalReferenceType = Field(default=..., alias='common:referenceToNameOfReviewerAndInstitution', description='"Contact data set" of reviewer. The full name of reviewer(s) and institution(s) as well as a contact address and/or email should be provided in that contact data set.')
-    common_other_review_details: MultiLangList = Field(default_factory=MultiLangList, alias='common:otherReviewDetails', description='Further information from the review process, especially comments received from third parties once the data set has been published or additional reviewer comments from an additional external review.')
+    common_other_review_details: FTMultiLangList = Field(default_factory=MultiLangList, alias='common:otherReviewDetails', description='Further information from the review process, especially comments received from third parties once the data set has been published or additional reviewer comments from an additional external review.')
     common_reference_to_complete_review_report: GlobalReferenceType | None = Field(default=None, alias='common:referenceToCompleteReviewReport', description='"Source data set" of the complete review report.')
     common_other: CommonOther | None = Field(default=None, alias='common:other')
 
 class ValidationReviewItem(TidasBaseModel):
     common_reference_to_name_of_reviewer_and_institution: GlobalReferenceType = Field(default=..., alias='common:referenceToNameOfReviewerAndInstitution', description='"Contact data set" of reviewer. The full name of reviewer(s) and institution(s) as well as a contact address and/or email should be provided in that contact data set.')
-    common_other_review_details: MultiLangList = Field(default_factory=MultiLangList, alias='common:otherReviewDetails', description='Further information from the review process, especially comments received from third parties once the data set has been published or additional reviewer comments from an additional external review.')
+    common_other_review_details: FTMultiLangList = Field(default_factory=MultiLangList, alias='common:otherReviewDetails', description='Further information from the review process, especially comments received from third parties once the data set has been published or additional reviewer comments from an additional external review.')
     common_reference_to_complete_review_report: GlobalReferenceType | None = Field(default=None, alias='common:referenceToCompleteReviewReport', description='"Source data set" of the complete review report.')
     common_other: CommonOther | None = Field(default=None, alias='common:other')
 
@@ -365,8 +365,8 @@ class LifecyclemodelsLifeCycleModelDataSetModellingAndValidation(TidasBaseModel)
 class LifeCycleModelDataSetAdministrativeInformationCommonCommissionerAndGoal(TidasBaseModel):
     """Extract of the information items linked to goal and scope of LCIA method modeling."""
     common_reference_to_commissioner: GlobalReferenceType = Field(default=..., alias='common:referenceToCommissioner', description='"Contact data set" of the commissioner / financing party of the data collection / compilation and of the data set modelling. For groups of commissioners, each single organisation should be named. For data set updates and for direct use of data from formerly commissioned studies, also the original commissioner should be named.')
-    common_project: MultiLangList = Field(default_factory=MultiLangList, alias='common:project', description='Project within which the data set was modelled in its present version. [Note: If the project was published e.g. as a report, this can be referenced in the "Publication of data set in:" field in the "Publication and ownership" sub-section.')
-    common_intended_applications: MultiLangList = Field(default=..., alias='common:intendedApplications', description='Documentation of the intended application(s) of data collection and data set modelling. This indicates / includes information on the level of detail, the specifidity, and the quality ambition in the effort.')
+    common_project: StringMultiLangList = Field(default_factory=MultiLangList, alias='common:project', description='Project within which the data set was modelled in its present version. [Note: If the project was published e.g. as a report, this can be referenced in the "Publication of data set in:" field in the "Publication and ownership" sub-section.')
+    common_intended_applications: RequiredFTMultiLangList = Field(default=..., alias='common:intendedApplications', description='Documentation of the intended application(s) of data collection and data set modelling. This indicates / includes information on the level of detail, the specifidity, and the quality ambition in the effort.')
     common_other: CommonOther | None = Field(default=None, alias='common:other')
 
 class LifeCycleModelDataSetAdministrativeInformationDataGenerator(TidasBaseModel):
@@ -390,7 +390,7 @@ class LifeCycleModelDataSetAdministrativeInformationPublicationAndOwnership(Tida
     common_copyright: Literal['true', 'false'] = Field(default=..., alias='common:copyright', description='Indicates whether or not a copyright on the data set exists. Decided upon by the "Owner of data set". [Note: See also field "Access and use restrictions".]')
     common_reference_to_entities_with_exclusive_access: GlobalReferenceType | None = Field(default=None, alias='common:referenceToEntitiesWithExclusiveAccess', description='"Contact data set" of those entities or persons (or groups of these), to which an exclusive access to this data set is granted. Mainly intended to be used in confidentiality management in projects. [Note: See also field "Access and use restrictions".]')
     common_license_type: Literal['Free of charge for all users and uses', 'Free of charge for some user types or use types', 'Free of charge for members only', 'License fee', 'Other'] = Field(default=..., alias='common:licenseType', description='Type of license that applies to the access and use of this data set.')
-    common_access_restrictions: MultiLangList = Field(default_factory=MultiLangList, alias='common:accessRestrictions', description='Access restrictions / use conditions for this data set as free text or referring to e.g. license conditions. In case of no restrictions "None" is entered.')
+    common_access_restrictions: FTMultiLangList = Field(default_factory=MultiLangList, alias='common:accessRestrictions', description='Access restrictions / use conditions for this data set as free text or referring to e.g. license conditions. In case of no restrictions "None" is entered.')
     common_other: CommonOther | None = Field(default=None, alias='common:other')
 
 class LifecyclemodelsLifeCycleModelDataSetAdministrativeInformation(TidasBaseModel):

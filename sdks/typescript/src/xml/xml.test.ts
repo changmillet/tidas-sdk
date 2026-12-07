@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, it } from 'node:test';
+import { ProcessSchema } from '../schemas';
 import { datasetFromXml, datasetToXml, parseXml, unparseXml } from './index';
 
 const SAMPLE_XML = `<?xml version="1.0" encoding="UTF-8"?>
@@ -102,5 +105,80 @@ describe('xml helpers', () => {
       () => datasetToXml({}),
       /Expected a non-empty object payload for XML output\./
     );
+  });
+
+  it('keeps a single <exchange> as an array so single-exchange Process XML validates', () => {
+    const controlPath = path.resolve(
+      __dirname,
+      '../../../../test-data/process-exchange-amount-control.json'
+    );
+    const payload = JSON.parse(fs.readFileSync(controlPath, 'utf8')) as {
+      processDataSet: {
+        processInformation: { time: { 'common:referenceYear': number } };
+        exchanges: { exchange: Array<Record<string, unknown>> };
+      };
+    };
+    payload.processDataSet.exchanges.exchange = [
+      payload.processDataSet.exchanges.exchange[0]!,
+    ];
+
+    const xml = datasetToXml(payload);
+    assert.strictEqual((xml.match(/<exchange\b/g) ?? []).length, 1);
+
+    const parsed = datasetFromXml(xml) as {
+      processDataSet: {
+        processInformation: { time: { 'common:referenceYear': string | number } };
+        exchanges: { exchange: unknown };
+      };
+    };
+    assert.ok(Array.isArray(parsed.processDataSet.exchanges.exchange));
+    assert.strictEqual(parsed.processDataSet.exchanges.exchange.length, 1);
+
+    // XML text nodes parse as strings; coerce numeric year to verify full ProcessSchema acceptance.
+    parsed.processDataSet.processInformation.time['common:referenceYear'] =
+      Number(
+        parsed.processDataSet.processInformation.time['common:referenceYear']
+      );
+    const validation = ProcessSchema.safeParse(parsed);
+    assert.strictEqual(
+      validation.success,
+      true,
+      validation.success ? '' : JSON.stringify(validation.error.issues)
+    );
+  });
+
+  it('keeps a single <common:category> under <common:elementaryFlowCategorization> as an array', () => {
+    const parsed = datasetFromXml(`<?xml version="1.0" encoding="UTF-8"?>
+<flowDataSet xmlns="http://lca.jrc.it/ILCD/Flow" xmlns:common="http://lca.jrc.it/ILCD/Common">
+  <flowInformation>
+    <dataSetInformation>
+      <classificationInformation>
+        <common:elementaryFlowCategorization>
+          <common:category level="0" catId="1">Emissions</common:category>
+        </common:elementaryFlowCategorization>
+      </classificationInformation>
+    </dataSetInformation>
+  </flowInformation>
+</flowDataSet>`) as {
+      flowDataSet: {
+        flowInformation: {
+          dataSetInformation: {
+            classificationInformation: {
+              'common:elementaryFlowCategorization': {
+                'common:category': unknown;
+              };
+            };
+          };
+        };
+      };
+    };
+
+    const categories =
+      parsed.flowDataSet.flowInformation.dataSetInformation
+        .classificationInformation['common:elementaryFlowCategorization'][
+        'common:category'
+      ];
+    assert.ok(Array.isArray(categories));
+    assert.strictEqual(categories.length, 1);
   });
 });

@@ -4,6 +4,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { categoryValidate, validatePackageDir } from './validate';
+import {
+  collectClassificationIssues,
+  collectFlowSchemaGapIssues,
+} from './validation-rules';
 
 function packageRoot() {
   return path.resolve(__dirname, '../..');
@@ -342,5 +346,253 @@ describe('package validation parity', () => {
         )
       );
     }
+  });
+
+  it('validates LifeCycleModel classification hierarchy using lifeCycleModelDataSet keys', () => {
+    const validModel = {
+      lifeCycleModelDataSet: {
+        lifeCycleModelInformation: {
+          dataSetInformation: {
+            classificationInformation: {
+              'common:classification': {
+                'common:class': [
+                  { '@level': '0', '@classId': 'A', '#text': 'Agriculture' },
+                  { '@level': '1', '@classId': '01', '#text': 'Crops' },
+                ],
+              },
+            },
+          },
+        },
+      },
+    };
+    assert.deepStrictEqual(
+      collectClassificationIssues(validModel, 'lifecyclemodels', 'model.json'),
+      []
+    );
+
+    const invalidModel = {
+      lifeCycleModelDataSet: {
+        lifeCycleModelInformation: {
+          dataSetInformation: {
+            classificationInformation: {
+              'common:classification': {
+                'common:class': [
+                  { '@level': '0', '@classId': 'A', '#text': 'Agriculture' },
+                  { '@level': '1', '@classId': '99', '#text': 'Mismatched' },
+                ],
+              },
+            },
+          },
+        },
+      },
+    };
+    const issues = collectClassificationIssues(
+      invalidModel,
+      'lifecyclemodels',
+      'model.json'
+    );
+    assert.strictEqual(issues.length, 1);
+    assert.strictEqual(issues[0]?.issue_code, 'classification_hierarchy_error');
+  });
+
+  it('validates every classification system in multi-classification arrays across dataset kinds', () => {
+    const multiClassProductFlow = {
+      flowDataSet: {
+        modellingAndValidation: {
+          LCIMethod: { typeOfDataSet: 'Product flow' },
+        },
+        flowInformation: {
+          dataSetInformation: {
+            classificationInformation: {
+              'common:classification': [
+                {
+                  '@name': 'CPC',
+                  'common:class': [
+                    { '@level': '0', '@classId': '0', '#text': 'Top' },
+                    { '@level': '1', '@classId': '01', '#text': 'Valid child' },
+                  ],
+                },
+                {
+                  '@name': 'HS',
+                  'common:class': [
+                    { '@level': '0', '@classId': '1', '#text': 'Top' },
+                    { '@level': '1', '@classId': '99', '#text': 'Invalid child' },
+                  ],
+                },
+              ],
+            },
+          },
+        },
+      },
+    };
+    assert.strictEqual(
+      collectClassificationIssues(multiClassProductFlow, 'flows', 'flow.json')
+        .length,
+      1
+    );
+
+    const multiCatElementaryFlow = {
+      flowDataSet: {
+        modellingAndValidation: {
+          LCIMethod: { typeOfDataSet: 'Elementary flow' },
+        },
+        flowInformation: {
+          dataSetInformation: {
+            classificationInformation: {
+              'common:elementaryFlowCategorization': [
+                {
+                  'common:category': [
+                    { '@level': '0', '@catId': '1', '#text': 'Emissions' },
+                    { '@level': '1', '@catId': '11', '#text': 'Air' },
+                  ],
+                },
+                {
+                  'common:category': [
+                    { '@level': '0', '@catId': '1', '#text': 'Emissions' },
+                    { '@level': '1', '@catId': '99', '#text': 'Bad child' },
+                  ],
+                },
+              ],
+            },
+          },
+        },
+      },
+    };
+    assert.strictEqual(
+      collectClassificationIssues(
+        multiCatElementaryFlow,
+        'flows',
+        'elem-flow.json'
+      ).length,
+      1
+    );
+
+    const multiClassProcess = {
+      processDataSet: {
+        processInformation: {
+          dataSetInformation: {
+            classificationInformation: {
+              'common:classification': [
+                {
+                  '@name': 'ISIC',
+                  'common:class': [
+                    { '@level': '0', '@classId': 'A', '#text': 'Agriculture' },
+                    { '@level': '1', '@classId': '01', '#text': 'Crops' },
+                  ],
+                },
+                {
+                  '@name': 'ISIC-bad',
+                  'common:class': [
+                    { '@level': '0', '@classId': 'A', '#text': 'Agriculture' },
+                    { '@level': '1', '@classId': '99', '#text': 'Wrong child' },
+                  ],
+                },
+              ],
+            },
+          },
+        },
+      },
+    };
+    assert.strictEqual(
+      collectClassificationIssues(
+        multiClassProcess,
+        'processes',
+        'process.json'
+      ).length,
+      1
+    );
+
+    const multiClassModel = {
+      lifeCycleModelDataSet: {
+        lifeCycleModelInformation: {
+          dataSetInformation: {
+            classificationInformation: {
+              'common:classification': [
+                {
+                  '@name': 'ISIC',
+                  'common:class': [
+                    { '@level': '0', '@classId': 'A', '#text': 'Agriculture' },
+                    { '@level': '1', '@classId': '01', '#text': 'Crops' },
+                  ],
+                },
+                {
+                  '@name': 'ISIC-bad',
+                  'common:class': [
+                    { '@level': '0', '@classId': 'A', '#text': 'Agriculture' },
+                    { '@level': '1', '@classId': '99', '#text': 'Wrong child' },
+                  ],
+                },
+              ],
+            },
+          },
+        },
+      },
+    };
+    assert.strictEqual(
+      collectClassificationIssues(
+        multiClassModel,
+        'lifecyclemodels',
+        'model.json'
+      ).length,
+      1
+    );
+
+    const multiClassSource = {
+      sourceDataSet: {
+        sourceInformation: {
+          dataSetInformation: {
+            classificationInformation: {
+              'common:classification': [
+                {
+                  '@name': 'ILCD',
+                  'common:class': [
+                    { '@level': '0', '@classId': '1', '#text': 'Top' },
+                    { '@level': '1', '@classId': '11', '#text': 'Child' },
+                  ],
+                },
+                {
+                  '@name': 'Custom',
+                  'common:class': [
+                    { '@level': '0', '@classId': '1', '#text': 'Top' },
+                    { '@level': '1', '@classId': '99', '#text': 'Bad child' },
+                  ],
+                },
+              ],
+            },
+          },
+        },
+      },
+    };
+    assert.strictEqual(
+      collectClassificationIssues(multiClassSource, 'sources', 'source.json')
+        .length,
+      1
+    );
+
+    const gapIssues = collectFlowSchemaGapIssues(
+      {
+        flowDataSet: {
+          modellingAndValidation: {
+            LCIMethod: { typeOfDataSet: 'Product flow' },
+          },
+          flowInformation: {
+            dataSetInformation: {
+              classificationInformation: {
+                'common:classification': [
+                  {
+                    '@name': 'CPC',
+                    'common:class': [{ '@level': '0', '#text': 'Missing id' }],
+                  },
+                ],
+              },
+            },
+          },
+        },
+      },
+      'flows',
+      'gap.json'
+    );
+    assert.strictEqual(gapIssues.length, 1);
+    assert.ok(gapIssues[0]?.location.includes('common:classification/0/'));
   });
 });
