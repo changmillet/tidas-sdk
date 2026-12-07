@@ -32,8 +32,8 @@ checkPaths:
   - scripts/docpact-gate.sh
   - scripts/install-git-hooks.sh
 lastReviewedAt: 2026-12-07
-lastReviewedCommit: c0b30ad34773e8e3cbb6eeb5d5052fbd63092217
-lastReviewedNote: "SDK #214: reviewed Tier-2 Python/TypeScript SDK bug fixes (Python JSON/XML timestamp serialization, typed MultiLangList bounds/non-drop, generic if/then/else review validation, Process/Flow invalid timestamp preservation, TS LifeCycleModel/multi-classification parity, dual-SDK single-exchange XML array parsing, and TS browser-safe validation/core diff split); ownership, pins, versions, and release gates remain unchanged."
+lastReviewedCommit: aa2f1aed8f6c14fb7de0a50e4b8d704c2b534001
+lastReviewedNote: "SDK #216: reviewed removal of dead TS Zod proxy/factory modules, unused Python/TS dependencies, and addition of dual-SDK single-exchange XML and LifeCycleModel golden regression tests; repo contract, ownership, pins, versions, and release gates remain unchanged."
 related:
   - .docpact/config.yaml
   - docs/agents/repo-validation.md

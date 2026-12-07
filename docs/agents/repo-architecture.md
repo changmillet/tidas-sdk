@@ -27,8 +27,8 @@ checkPaths:
   - scripts/docpact-gate.sh
   - scripts/install-git-hooks.sh
 lastReviewedAt: 2026-12-07
-lastReviewedCommit: c0b30ad34773e8e3cbb6eeb5d5052fbd63092217
-lastReviewedNote: "SDK #214: reviewed Python generator MultiLangList/conditional-required updates and pure browser-safe TS utils/diff-core split; package topology, upstream pins, and release model remain unchanged."
+lastReviewedCommit: aa2f1aed8f6c14fb7de0a50e4b8d704c2b534001
+lastReviewedNote: "SDK #216: reviewed removal of unreferenced legacy TS zod-proxy/zod-factories modules, unused Python/TS dependency pruning, and shared cross-repo golden test fixtures; package topology, upstream pins, and release model remain unchanged."
 related:
   - ../../AGENTS.md
   - ../../.docpact/config.yaml

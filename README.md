@@ -20,9 +20,9 @@ checkPaths:
   - sdks/python/**
   - scripts/ci/**
   - .nvmrc
-lastReviewedAt: 2026-11-29
-lastReviewedCommit: edaeff08170b23f53aec3a5fe3fe6c904f462c9c
-lastReviewedNote: "SDK #207: added canonical TIDAS/Docs/Portal discovery links and package homepage/keywords metadata across TypeScript and Python SDK manifests; generated surfaces and release automation are unchanged."
+lastReviewedAt: 2026-12-07
+lastReviewedCommit: aa2f1aed8f6c14fb7de0a50e4b8d704c2b534001
+lastReviewedNote: "SDK #216: reviewed dead-code/unused-dependency slimming (including root pnpm-lock.yaml) and shared single-exchange XML / LifeCycleModel golden tests; package setup commands, layout, and verification entrypoints remain unchanged."
 ---
 
 # TIDAS SDKs

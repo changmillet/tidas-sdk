@@ -1,0 +1,233 @@
+{
+  "lifeCycleModelDataSet": {
+    "@xmlns": "http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017",
+    "@xmlns:acme": "http://acme.com/custom",
+    "@xmlns:common": "http://lca.jrc.it/ILCD/Common",
+    "@xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+    "@locations": "../ILCDLocations.xml",
+    "@version": "1.1",
+    "@xsi:schemaLocation": "http://eplca.jrc.ec.europa.eu/ILCD/LifeCycleModel/2017 ../../schemas/ILCD_LifeCycleModelDataSet.xsd",
+    "lifeCycleModelInformation": {
+      "dataSetInformation": {
+        "common:UUID": "e05e869c-b9bc-4cc6-b672-85e4dfa8d208",
+        "name": {
+          "baseName": [
+            {
+              "@xml:lang": "en",
+              "#text": "Golden solar power system"
+            }
+          ],
+          "treatmentStandardsRoutes": [
+            {
+              "@xml:lang": "en",
+              "#text": "Grid-connected rooftop PV"
+            }
+          ],
+          "mixAndLocationTypes": [
+            {
+              "@xml:lang": "en",
+              "#text": "Production mix, at grid"
+            }
+          ],
+          "functionalUnitFlowProperties": [
+            {
+              "@xml:lang": "en",
+              "#text": "1 kWh electricity"
+            }
+          ]
+        },
+        "classificationInformation": {
+          "common:classification": {
+            "common:class": [
+              {
+                "@level": "0",
+                "@classId": "D",
+                "#text": "Electricity, gas, steam and air conditioning supply"
+              },
+              {
+                "@level": "1",
+                "@classId": "35",
+                "#text": "Electricity, gas, steam and air conditioning supply"
+              },
+              {
+                "@level": "2",
+                "@classId": "351",
+                "#text": "Electric power generation, transmission and distribution activities"
+              },
+              {
+                "@level": "3",
+                "@classId": "3511",
+                "#text": "Electric power generation activities from non-renewable sources"
+              }
+            ]
+          }
+        },
+        "common:generalComment": [
+          {
+            "@xml:lang": "en",
+            "#text": "Controlled golden LifeCycleModel regression fixture."
+          }
+        ]
+      },
+      "quantitativeReference": {
+        "referenceToReferenceProcess": 0
+      },
+      "technology": {
+        "processes": {
+          "processInstance": [
+            {
+              "@dataSetInternalID": "0",
+              "@multiplicationFactor": "1",
+              "referenceToProcess": {
+                "@refObjectId": "53dad14e-3f72-49dd-a700-1d5a9ad6c8db",
+                "@type": "process data set",
+                "@uri": "../processes/53dad14e-3f72-49dd-a700-1d5a9ad6c8db.xml",
+                "@version": "01.01.000",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Reference generation process"
+                  }
+                ]
+              },
+              "connections": {
+                "outputExchange": {
+                  "@flowUUID": "794947fb-e9bd-4040-9a29-7eb6efa96540",
+                  "@version": "01.01.000",
+                  "downstreamProcess": {
+                    "@flowUUID": "794947fb-e9bd-4040-9a29-7eb6efa96540",
+                    "@id": "1",
+                    "@version": "01.01.000"
+                  }
+                }
+              }
+            },
+            {
+              "@dataSetInternalID": "1",
+              "@multiplicationFactor": "1.05",
+              "referenceToProcess": {
+                "@refObjectId": "9387ee7c-a581-4687-8b9f-5e7c71f9fc7b",
+                "@type": "process data set",
+                "@uri": "../processes/9387ee7c-a581-4687-8b9f-5e7c71f9fc7b.xml",
+                "@version": "01.01.000",
+                "common:shortDescription": [
+                  {
+                    "@xml:lang": "en",
+                    "#text": "Downstream distribution process"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    "modellingAndValidation": {
+      "validation": {
+        "review": {
+          "common:referenceToNameOfReviewerAndInstitution": {
+            "@refObjectId": "4d362a56-793e-45f4-93f1-f44cf71a6250",
+            "@type": "contact data set",
+            "@uri": "../contacts/4d362a56-793e-45f4-93f1-f44cf71a6250.xml",
+            "@version": "01.01.000",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Golden reviewer"
+              }
+            ]
+          }
+        }
+      },
+      "complianceDeclarations": {
+        "compliance": {
+          "common:referenceToComplianceSystem": {
+            "@refObjectId": "3fe52597-8eb8-5b70-9b5d-8e966000304f",
+            "@type": "source data set",
+            "@uri": "../sources/3fe52597-8eb8-5b70-9b5d-8e966000304f.xml",
+            "@version": "01.01.000",
+            "common:shortDescription": [
+              {
+                "@xml:lang": "en",
+                "#text": "Golden compliance system"
+              }
+            ]
+          },
+          "common:approvalOfOverallCompliance": "Fully compliant",
+          "common:nomenclatureCompliance": "Fully compliant",
+          "common:methodologicalCompliance": "Fully compliant",
+          "common:reviewCompliance": "Fully compliant",
+          "common:documentationCompliance": "Fully compliant",
+          "common:qualityCompliance": "Fully compliant"
+        }
+      }
+    },
+    "administrativeInformation": {
+      "common:commissionerAndGoal": {
+        "common:referenceToCommissioner": {
+          "@refObjectId": "4d362a56-793e-45f4-93f1-f44cf71a6250",
+          "@type": "contact data set",
+          "@uri": "../contacts/4d362a56-793e-45f4-93f1-f44cf71a6250.xml",
+          "@version": "01.01.000",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Golden commissioner"
+            }
+          ]
+        },
+        "common:intendedApplications": [
+          {
+            "@xml:lang": "en",
+            "#text": "Cross-SDK LifeCycleModel golden regression verification."
+          }
+        ]
+      },
+      "dataEntryBy": {
+        "common:timeStamp": "2026-01-07T06:00:51.689Z",
+        "common:referenceToDataSetFormat": {
+          "@refObjectId": "d2fd4783-6fb0-4af7-887d-fa9d25acc896",
+          "@type": "source data set",
+          "@uri": "../sources/d2fd4783-6fb0-4af7-887d-fa9d25acc896.xml",
+          "@version": "01.01.000",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "TIDAS / ILCD data set format"
+            }
+          ]
+        },
+        "common:referenceToPersonOrEntityEnteringTheData": {
+          "@refObjectId": "f9028cb5-dc58-4736-a962-b961840abce6",
+          "@type": "contact data set",
+          "@uri": "../contacts/f9028cb5-dc58-4736-a962-b961840abce6.xml",
+          "@version": "01.01.000",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Golden data entry"
+            }
+          ]
+        }
+      },
+      "publicationAndOwnership": {
+        "common:dataSetVersion": "01.01.000",
+        "common:permanentDataSetURI": "https://lcdn.tiangong.earth/datasetdetail/lifecyclemodel.xhtml?uuid=e05e869c-b9bc-4cc6-b672-85e4dfa8d208&version=01.01.000",
+        "common:referenceToOwnershipOfDataSet": {
+          "@refObjectId": "611a4be6-8e7a-4b93-b3af-26b1ff640ca3",
+          "@type": "contact data set",
+          "@uri": "../contacts/611a4be6-8e7a-4b93-b3af-26b1ff640ca3.xml",
+          "@version": "01.01.000",
+          "common:shortDescription": [
+            {
+              "@xml:lang": "en",
+              "#text": "Golden owner"
+            }
+          ]
+        },
+        "common:copyright": "false",
+        "common:licenseType": "Free of charge for all users and uses"
+      }
+    }
+  }
+}
