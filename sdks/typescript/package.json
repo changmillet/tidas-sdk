@@ -104,7 +104,6 @@
   },
   "devDependencies": {
     "@types/node": "^24.19.2",
-    "dotenv": "^18.0.10",
     "oxlint": "^1.95.0",
     "oxlint-tsgolint": "^7.0.2008",
     "prettier": "^3.10.1",

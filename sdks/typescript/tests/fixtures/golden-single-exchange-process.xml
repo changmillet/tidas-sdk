@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<processDataSet xmlns="http://lca.jrc.it/ILCD/Process"
+                xmlns:common="http://lca.jrc.it/ILCD/Common"
+                xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                version="1.1"
+                locations="../ILCDLocations.xml"
+                xsi:schemaLocation="http://lca.jrc.it/ILCD/Process ../../schemas/ILCD_ProcessDataSet.xsd">
+  <processInformation>
+    <dataSetInformation>
+      <common:UUID>66666666-6666-4666-8666-666666666666</common:UUID>
+      <name>
+        <baseName xml:lang="en">Single-exchange golden process</baseName>
+        <treatmentStandardsRoutes xml:lang="en">Controlled validation fixture</treatmentStandardsRoutes>
+        <mixAndLocationTypes xml:lang="en">GLO</mixAndLocationTypes>
+        <functionalUnitFlowProperties xml:lang="en">1 kg</functionalUnitFlowProperties>
+      </name>
+      <classificationInformation>
+        <common:classification>
+          <common:class level="0" classId="D">Electricity, gas, steam and air conditioning supply</common:class>
+          <common:class level="1" classId="35">Electricity, gas, steam and air conditioning supply</common:class>
+          <common:class level="2" classId="351">Electric power generation, transmission and distribution activities</common:class>
+          <common:class level="3" classId="3511">Electric power generation activities from non-renewable sources</common:class>
+        </common:classification>
+      </classificationInformation>
+      <common:generalComment xml:lang="en">Controlled synthetic golden fixture with exactly one exchange element.</common:generalComment>
+    </dataSetInformation>
+    <quantitativeReference type="Reference flow(s)">
+      <referenceToReferenceFlow>1</referenceToReferenceFlow>
+    </quantitativeReference>
+    <time>
+      <common:referenceYear>2025</common:referenceYear>
+      <common:timeRepresentativenessDescription xml:lang="en">Reference year documented for golden regression testing.</common:timeRepresentativenessDescription>
+    </time>
+    <geography>
+      <locationOfOperationSupplyOrProduction location="GLO">
+        <descriptionOfRestrictions xml:lang="en">Operation location: GLO.</descriptionOfRestrictions>
+      </locationOfOperationSupplyOrProduction>
+    </geography>
+    <technology>
+      <technologyDescriptionAndIncludedProcesses xml:lang="en">Controlled validation fixture</technologyDescriptionAndIncludedProcesses>
+    </technology>
+  </processInformation>
+  <modellingAndValidation>
+    <LCIMethodAndAllocation>
+      <typeOfDataSet>Unit process, single operation</typeOfDataSet>
+      <LCIMethodPrinciple>Attributional</LCIMethodPrinciple>
+    </LCIMethodAndAllocation>
+    <dataSourcesTreatmentAndRepresentativeness>
+      <dataCutOffAndCompletenessPrinciples xml:lang="en">Cut-off and completeness principles documented for golden testing.</dataCutOffAndCompletenessPrinciples>
+      <referenceToDataSource type="source data set"
+                             refObjectId="33333333-3333-4333-8333-333333333333"
+                             version="00.00.000"
+                             uri="../source-data-set/33333333-3333-4333-8333-333333333333.xml">
+        <common:shortDescription xml:lang="en">Golden evidence source</common:shortDescription>
+      </referenceToDataSource>
+      <annualSupplyOrProductionVolume xml:lang="en">100 kg/year</annualSupplyOrProductionVolume>
+    </dataSourcesTreatmentAndRepresentativeness>
+    <validation>
+      <review type="Not reviewed"/>
+    </validation>
+    <complianceDeclarations>
+      <compliance>
+        <common:referenceToComplianceSystem type="source data set"
+                                            refObjectId="3fe52597-8eb8-5b70-9b5d-8e966000304f"
+                                            version="00.00.000"
+                                            uri="../source-data-set/3fe52597-8eb8-5b70-9b5d-8e966000304f.xml">
+          <common:shortDescription xml:lang="en">Golden compliance system</common:shortDescription>
+        </common:referenceToComplianceSystem>
+        <common:approvalOfOverallCompliance>Not defined</common:approvalOfOverallCompliance>
+        <common:nomenclatureCompliance>Not defined</common:nomenclatureCompliance>
+        <common:methodologicalCompliance>Not defined</common:methodologicalCompliance>
+        <common:reviewCompliance>Not defined</common:reviewCompliance>
+        <common:documentationCompliance>Not defined</common:documentationCompliance>
+        <common:qualityCompliance>Not defined</common:qualityCompliance>
+      </compliance>
+    </complianceDeclarations>
+  </modellingAndValidation>
+  <administrativeInformation>
+    <common:commissionerAndGoal>
+      <common:referenceToCommissioner type="contact data set"
+                                      refObjectId="6ad65cb3-6224-53fb-ba60-42c5eaf798dd"
+                                      version="00.00.000"
+                                      uri="../contact-data-set/6ad65cb3-6224-53fb-ba60-42c5eaf798dd.xml">
+        <common:shortDescription xml:lang="en">Golden commissioner</common:shortDescription>
+      </common:referenceToCommissioner>
+      <common:intendedApplications xml:lang="en">Cross-SDK single-exchange XML regression verification.</common:intendedApplications>
+    </common:commissionerAndGoal>
+    <dataEntryBy>
+      <common:timeStamp>2026-01-07T06:00:51.689Z</common:timeStamp>
+      <common:referenceToDataSetFormat type="source data set"
+                                       refObjectId="56e8b7bd-4eaf-5c2c-9113-f8d42b8f14b3"
+                                       version="00.00.000"
+                                       uri="../source-data-set/56e8b7bd-4eaf-5c2c-9113-f8d42b8f14b3.xml">
+        <common:shortDescription xml:lang="en">TIDAS / ILCD data set format</common:shortDescription>
+      </common:referenceToDataSetFormat>
+      <common:referenceToPersonOrEntityEnteringTheData type="contact data set"
+                                                       refObjectId="d1d4b02d-5cab-5f60-a784-781239de028c"
+                                                       version="00.00.000"
+                                                       uri="../contact-data-set/d1d4b02d-5cab-5f60-a784-781239de028c.xml">
+        <common:shortDescription xml:lang="en">Golden data entry</common:shortDescription>
+      </common:referenceToPersonOrEntityEnteringTheData>
+    </dataEntryBy>
+    <publicationAndOwnership>
+      <common:dataSetVersion>00.00.001</common:dataSetVersion>
+      <common:permanentDataSetURI>https://data.tiangong.earth/processes/66666666-6666-4666-8666-666666666666.xml</common:permanentDataSetURI>
+      <common:referenceToOwnershipOfDataSet type="contact data set"
+                                            refObjectId="4d2c29b9-6856-54df-994f-d118e1e0484d"
+                                            version="00.00.000"
+                                            uri="../contact-data-set/4d2c29b9-6856-54df-994f-d118e1e0484d.xml">
+        <common:shortDescription xml:lang="en">Golden owner</common:shortDescription>
+      </common:referenceToOwnershipOfDataSet>
+      <common:copyright>false</common:copyright>
+      <common:licenseType>Free of charge for all users and uses</common:licenseType>
+    </publicationAndOwnership>
+  </administrativeInformation>
+  <exchanges>
+    <exchange dataSetInternalID="1">
+      <referenceToFlowDataSet type="flow data set"
+                              refObjectId="22222222-2222-4222-8222-222222222222"
+                              version="01.00.000"
+                              uri="../flow-data-set/22222222-2222-4222-8222-222222222222.xml">
+        <common:shortDescription xml:lang="en">Fixture reference product; Controlled manufacturing; GLO</common:shortDescription>
+      </referenceToFlowDataSet>
+      <exchangeDirection>Output</exchangeDirection>
+      <meanAmount>1</meanAmount>
+      <resultingAmount>1</resultingAmount>
+      <dataDerivationTypeStatus>Estimated</dataDerivationTypeStatus>
+      <referencesToDataSource>
+        <referenceToDataSource type="source data set"
+                               refObjectId="33333333-3333-4333-8333-333333333333"
+                               version="00.00.000"
+                               uri="../source-data-set/33333333-3333-4333-8333-333333333333.xml">
+          <common:shortDescription xml:lang="en">Golden evidence source</common:shortDescription>
+        </referenceToDataSource>
+      </referencesToDataSource>
+    </exchange>
+  </exchanges>
+</processDataSet>

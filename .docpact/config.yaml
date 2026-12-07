@@ -1,8 +1,8 @@
 version: 1
 layout: repo
 lastReviewedAt: "2026-12-07"
-lastReviewedCommit: "c0b30ad34773e8e3cbb6eeb5d5052fbd63092217"
-lastReviewedNote: "SDK #214: reviewed Tier-2 Python/TypeScript SDK fixes and new unit-test/helper files under existing package-surface coverage globs; ownership, routing, and Docpact rules remain unchanged."
+lastReviewedCommit: "aa2f1aed8f6c14fb7de0a50e4b8d704c2b534001"
+lastReviewedNote: "SDK #216: reviewed dead TS Zod proxy/factory removal, unused Python/TS dependency slimming (with root pnpm-lock.yaml update), and shared cross-repo single-exchange XML and LifeCycleModel golden regression tests under existing coverage globs; ownership, routing, and Docpact rules remain unchanged."
 
 catalog:
   repos:

@@ -20,8 +20,8 @@ checkPaths:
   - package.json
   - .docpact/config.yaml
 lastReviewedAt: 2026-12-07
-lastReviewedCommit: c0b30ad34773e8e3cbb6eeb5d5052fbd63092217
-lastReviewedNote: "SDK #214: reviewed Tier-2 Python/TypeScript SDK bug fixes; upstream tidas-spec/tidas-tools pins, sync workflows, and tag/publish automation remain unchanged."
+lastReviewedCommit: aa2f1aed8f6c14fb7de0a50e4b8d704c2b534001
+lastReviewedNote: "SDK #216: reviewed dead-code/unused-dependency slimming and dual-SDK golden regression tests; upstream tidas-spec/tidas-tools pins, sync workflows, and tag/publish automation remain unchanged."
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
