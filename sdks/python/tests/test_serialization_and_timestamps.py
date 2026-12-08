@@ -182,3 +182,50 @@ def test_date_only_timestamp_is_not_mutated_to_datetime_now() -> None:
         == "2026-01-01"
     )
     assert process.validate(mode="jsonschema") is False
+
+
+@pytest.mark.parametrize(
+    ("entity_name", "factory", "root_key", "info_key"),
+    [
+        ("contact", create_contact, "contactDataSet", "contactInformation"),
+        ("flow", create_flow, "flowDataSet", "flowInformation"),
+        ("flow_property", create_flow_property, "flowPropertyDataSet", "flowPropertiesInformation"),
+        ("lcia_method", create_lcia_method, "LCIAMethodDataSet", "LCIAMethodInformation"),
+        ("life_cycle_model", create_life_cycle_model, "lifeCycleModelDataSet", "lifeCycleModelInformation"),
+        ("process", create_process, "processDataSet", "processInformation"),
+        ("source", create_source, "sourceDataSet", "sourceInformation"),
+        ("unit_group", create_unit_group, "unitGroupDataSet", "unitGroupInformation"),
+    ],
+)
+def test_all_entities_construct_from_empty_dict_and_preserve_empty_timestamp(
+    entity_name: str,
+    factory,
+    root_key: str,
+    info_key: str,
+) -> None:
+    empty_entity = factory({})
+    dumped = empty_entity.to_json(mode="json")
+    dataset = dumped[root_key]
+    assert dataset["@xmlns"], f"{entity_name} should populate default @xmlns"
+    assert dataset[info_key]["dataSetInformation"]["common:UUID"], (
+        f"{entity_name} should populate default common:UUID"
+    )
+    ts = dataset["administrativeInformation"]["dataEntryBy"]["common:timeStamp"]
+    assert RFC3339_TIMESTAMP_RE.fullmatch(ts), f"{entity_name} default timestamp invalid: {ts}"
+
+    empty_ts_entity = factory(
+        {
+            root_key: {
+                "administrativeInformation": {
+                    "dataEntryBy": {"common:timeStamp": ""},
+                }
+            }
+        }
+    )
+    assert (
+        empty_ts_entity.to_json(mode="json")[root_key]["administrativeInformation"]["dataEntryBy"][
+            "common:timeStamp"
+        ]
+        == ""
+    )
+    assert empty_ts_entity.validate(mode="pydantic") is False

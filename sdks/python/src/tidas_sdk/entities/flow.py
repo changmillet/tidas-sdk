@@ -74,7 +74,7 @@ class TidasFlow(TidasEntity[Flows]):
             "data_set_information",
             FlowDataSetFlowInformationDataSetInformation,
         )
-        if not data_info.common_uuid:
+        if not getattr(data_info, "common_uuid", None):
             data_info.common_uuid = str(uuid4())
         ensure_multilang(data_info, "common_synonyms")
         ensure_multilang(data_info, "common_general_comment")
