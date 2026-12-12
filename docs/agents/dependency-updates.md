@@ -15,9 +15,9 @@ checkPaths:
   - .github/dependabot.yml
   - .github/workflows/ci.yml
   - docs/agents/dependency-updates.md
-lastReviewedAt: 2026-11-27
-lastReviewedCommit: d2ec85aa0b2b9d024bbebb46d0a2f0b92707eb73
-lastReviewedNote: "SDK #186. Reviewed the four grouped Actions against the seven-day cooldown and SDK package qualification policy."
+lastReviewedAt: 2026-12-12
+lastReviewedCommit: 92ea6f988dfd29865945eb886b7e7c1e8b1e6f5d
+lastReviewedNote: "SDK #222 reviewed source, fixture and generator triggers, language routing and exact checkout. Packaging and publication authority are unchanged."
 related:
   - ../../AGENTS.md
   - ./repo-validation.md
@@ -48,13 +48,13 @@ the canonical Python verifier still uses `uv`. Monitoring does not advance
 `tidas-tools` or `tidas-spec` source pins, generated SDK assets, runtime versions,
 or package versions. Review those changes through their existing contracts.
 
-PRs into `main` touching dependency manifests, the pnpm lock/workspace, `.nvmrc`,
-Dependabot configuration or workflows run the existing TypeScript and Python
-verification jobs against the exact PR head. This includes maintainer-authored
-dependency changes. Source-only and documentation-only feature changes retain
-the existing local pre-push checks; manual CI remains available. Superseded CI
+PRs into `main` that touch SDKs, scripts, test data, shared toolchain inputs or
+workflows run CI on the exact head. A change confined to one SDK selects its
+own verifier. Shared inputs, moves across SDKs and uncertain comparisons run
+both. Manual dispatch verifies both packages. Local pre-push checks remain
+required. Superseded CI
 runs for the same PR are cancelled. PR checks have read-only repository access
-and receive no publication credentials. The Python lane also uploads its real
+and receive no publication credentials. The selected Python lane uploads its real
 verified wheel and sdist for a dependent read-only artifact roundtrip. Producer
 filename, size and SHA256 outputs independently bind the downloaded bytes; the
 archive checks and short retention are described in the validation guide.

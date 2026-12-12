@@ -18,9 +18,9 @@ checkPaths:
   - .nvmrc
   - package.json
   - .docpact/config.yaml
-lastReviewedAt: 2026-12-08
-lastReviewedCommit: 68dc00a5f5e4c2fa443b8a9bc905783c9d964282
-lastReviewedNote: "SDK #218: reviewed Python runtime payload unset-None filtering and entity ensure_defaults getattr/is-None guards across all 8 Python entities with regression tests; release setup, trusted publishing, and environment prerequisites remain unchanged."
+lastReviewedAt: 2026-12-12
+lastReviewedCommit: 92ea6f988dfd29865945eb886b7e7c1e8b1e6f5d
+lastReviewedNote: "SDK #222 reviewed source, fixture and generator triggers, language routing and exact checkout. Packaging and publication authority are unchanged."
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -67,7 +67,7 @@ Operational preference:
 - keep registry ownership and Trusted Publishing configuration in `tiangong-lca/tidas-sdks`
 - keep `publish.yml` as the formal package release entrypoint
 - automate PR creation and tag creation, not cross-repository direct publishing
-- `.github/workflows/ci.yml` validates main-target dependency/configuration/workflow PRs through both existing verifiers and remains manually dispatchable; ordinary source pushes retain the local pre-push gate
+- `.github/workflows/ci.yml` validates main-target SDK, generator, tooling and dependency PRs with the applicable package verifiers and remains manually dispatchable; ordinary source pushes retain the local pre-push gate
 - if a release-prep PR changes the machine-readable TypeScript validation contract, call that out explicitly so downstream consumers can review any UI or API mapping impact before tagging
 - before tagging a spec-driven SDK release, confirm the generated package-input pin and bundled W9 public-rule source identity both name the same released spec commit; compatibility-only runtime ruleset summaries remain separately governed
 - a reviewed candidate spec archive may be used for qualification without changing package versions or tags; only the canonical `tidas_spec_released` event may replace it with formal release identity and enter normal release preparation, and a same-version promotion requires identical archive and manifest digests unless it is the exact retained 0.2.0 exception

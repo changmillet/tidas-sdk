@@ -20,9 +20,9 @@ checkPaths:
   - sdks/python/**
   - scripts/ci/**
   - .nvmrc
-lastReviewedAt: 2026-12-07
-lastReviewedCommit: aa2f1aed8f6c14fb7de0a50e4b8d704c2b534001
-lastReviewedNote: "SDK #216: reviewed dead-code/unused-dependency slimming (including root pnpm-lock.yaml) and shared single-exchange XML / LifeCycleModel golden tests; package setup commands, layout, and verification entrypoints remain unchanged."
+lastReviewedAt: 2026-12-12
+lastReviewedCommit: 92ea6f988dfd29865945eb886b7e7c1e8b1e6f5d
+lastReviewedNote: "SDK #222 reviewed source, fixture and generator triggers, language routing and exact checkout. Packaging and publication authority are unchanged."
 ---
 
 # TIDAS SDKs
@@ -189,7 +189,7 @@ Use these local verification commands before opening a release PR:
 ./scripts/ci/verify-python-package.sh
 ```
 
-Except for validated branch-deletion-only pushes, the local `pre-push` hook runs docpact and then both verification scripts. The repository `CI` workflow also runs both verifiers at the exact head of main-target dependency/configuration/workflow PRs and remains manually dispatchable; package tags and publish workflows still verify the relevant package before release. See [Dependency Updates](docs/agents/dependency-updates.md) for monitoring and review boundaries.
+Except for validated branch-deletion-only pushes, the local `pre-push` hook runs docpact and then both verification scripts. The repository `CI` workflow also checks affected packages at the exact PR head on main-target SDK, tooling, fixture and dependency changes and remains manually dispatchable; package tags and publish workflows still verify the relevant package before release. See [Dependency Updates](docs/agents/dependency-updates.md) for monitoring and review boundaries.
 
 If you want `tidas-tools` changes to automatically regenerate and release these packages, see [docs/upstream-automation.md](./docs/upstream-automation.md).
 

@@ -26,9 +26,9 @@ checkPaths:
   - scripts/docpact
   - scripts/docpact-gate.sh
   - scripts/install-git-hooks.sh
-lastReviewedAt: 2026-12-08
-lastReviewedCommit: 68dc00a5f5e4c2fa443b8a9bc905783c9d964282
-lastReviewedNote: "SDK #218: reviewed Python runtime payload unset-None filtering and entity ensure_defaults getattr/is-None guards across all 8 Python entities with regression tests; package contract, upstream pins, versions, and release gates remain unchanged."
+lastReviewedAt: 2026-12-12
+lastReviewedCommit: 92ea6f988dfd29865945eb886b7e7c1e8b1e6f5d
+lastReviewedNote: "SDK #222 reviewed source, fixture and generator triggers, language routing and exact checkout. Packaging and publication authority are unchanged."
 related:
   - ../../AGENTS.md
   - ../../.docpact/config.yaml
@@ -161,7 +161,7 @@ This release model is part of the repo architecture, not just a release checklis
 
 ## Local Docpact Push Gate
 
-This repository has a versioned local `pre-push` hook under `.githooks/pre-push` that, except for validated branch-deletion-only pushes, delegates to `scripts/docpact-gate.sh` and then runs both package verification scripts. The gate resolves the CLI through `scripts/docpact`, so local agent shells do not need bare `docpact` on `PATH`. The hook remains the local guard for docpact config validation, enforced doc-governance linting, and package tests. GitHub `CI` also runs the same package verifiers at exact PR heads for main-target dependency/configuration/workflow changes and remains manually dispatchable; [the dependency guide](dependency-updates.md) owns monitoring and review details.
+This repository has a versioned local `pre-push` hook under `.githooks/pre-push` that, except for validated branch-deletion-only pushes, delegates to `scripts/docpact-gate.sh` and then runs both package verification scripts. The gate resolves the CLI through `scripts/docpact`, so local agent shells do not need bare `docpact` on `PATH`. The hook remains the local guard for docpact config validation, enforced doc-governance linting, and package tests. GitHub `CI` also selects the affected package verifiers for SDK source, test, dependency, generator and shared tooling changes at the PR head and remains manually dispatchable; [the dependency guide](dependency-updates.md) owns monitoring and review details.
 
 
 The ILCD compatibility candidate extends generated singletons with repeated fields and named classifications. The Zod generator treats `$comment` as an annotation and supports the narrowly defined `not`/`required` form used for conflicting aliases; unsupported negation remains a generation error. TypeScript array generation groups union and intersection item types before appending `[]`. Platform policy, including review eligibility and deliberately required documentation, is not relaxed by these public shape changes.

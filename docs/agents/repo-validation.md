@@ -28,9 +28,9 @@ checkPaths:
   - scripts/docpact
   - scripts/docpact-gate.sh
   - scripts/install-git-hooks.sh
-lastReviewedAt: 2026-12-08
-lastReviewedCommit: 68dc00a5f5e4c2fa443b8a9bc905783c9d964282
-lastReviewedNote: "SDK #218: reviewed Python runtime payload unset-None filtering and entity ensure_defaults getattr/is-None guards across all 8 Python entities with regression tests; package contract, upstream pins, versions, and release gates remain unchanged."
+lastReviewedAt: 2026-12-12
+lastReviewedCommit: 92ea6f988dfd29865945eb886b7e7c1e8b1e6f5d
+lastReviewedNote: "SDK #222 reviewed source, fixture and generator triggers, language routing and exact checkout. Packaging and publication authority are unchanged."
 related:
   - ../../AGENTS.md
   - ../../.docpact/config.yaml
@@ -189,7 +189,7 @@ Install the versioned local hook once per checkout:
 ./scripts/install-git-hooks.sh
 ```
 
-Except for validated branch-deletion-only pushes, the `pre-push` hook runs `scripts/docpact-gate.sh`, which delegates CLI lookup to `scripts/docpact` and performs strict config validation plus enforced lint before the push leaves the machine. It then runs `./scripts/ci/verify-typescript-package.sh` and `./scripts/ci/verify-python-package.sh` as the local test gate. The wrapper checks `DOCPACT_BIN`, Cargo install locations, Homebrew install locations, and then `PATH`, so local agent shells should not fail only because bare `docpact` is unavailable. The default comparison base is `origin/main`. Override it for unusual stacks with `DOCPACT_BASE_REF=<ref>` or `scripts/docpact-gate.sh --base <ref>`. The gate writes its detailed report to a temporary file so normal pushes do not create `.docpact/runs/` artifacts. GitHub `CI` runs both existing verification jobs for main-target dependency/configuration/workflow PRs at the exact head and remains manually dispatchable. Source-only and documentation-only feature PRs retain the local checks; see [the dependency guide](dependency-updates.md) for monitoring, cancellation and review boundaries.
+Except for validated branch-deletion-only pushes, the `pre-push` hook runs `scripts/docpact-gate.sh`, which delegates CLI lookup to `scripts/docpact` and performs strict config validation plus enforced lint before the push leaves the machine. It then runs `./scripts/ci/verify-typescript-package.sh` and `./scripts/ci/verify-python-package.sh` as the local test gate. The wrapper checks `DOCPACT_BIN`, Cargo install locations, Homebrew install locations, and then `PATH`, so local agent shells should not fail only because bare `docpact` is unavailable. The default comparison base is `origin/main`. Override it for unusual stacks with `DOCPACT_BASE_REF=<ref>` or `scripts/docpact-gate.sh --base <ref>`. The gate writes its detailed report to a temporary file so normal pushes do not create `.docpact/runs/` artifacts. GitHub `CI` selects both package checks for shared changes and the affected verifier for changes confined to one SDK. It runs on the exact PR head for SDK, dependency, generator and workflow changes and remains manually dispatchable. Local checks remain required; see [the dependency guide](dependency-updates.md) for monitoring, cancellation and review boundaries.
 
 Upstream Git subprocesses clear inherited repository directory/index bindings but preserve process-scoped account configuration (`GIT_CONFIG_COUNT` / `GIT_CONFIG_PARAMETERS`). The explicit candidate checkout overrides inherited `core.worktree` / `core.bare` settings. Public upstream clones use credential-free canonical HTTPS; automation credentials remain confined to SDK write operations. Wrong SHA or asset locks still fail, and the default pin is unchanged.
 
@@ -228,7 +228,7 @@ Python object generation preserves `allOf` negated-required groups through norma
 
 ## Python artifact roundtrip
 
-The automatic dependency/workflow PR CI builds the real wheel and sdist through
+When the Python lane is selected, CI builds the real wheel and sdist through
 its canonical Python verifier, then uploads `python-dist` as an archived artifact
 with one-day retention. A dependent read-only job downloads that same run's
 artifact with digest mismatches treated as errors. The producer passes a sorted
