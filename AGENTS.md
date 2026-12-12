@@ -31,9 +31,9 @@ checkPaths:
   - scripts/docpact
   - scripts/docpact-gate.sh
   - scripts/install-git-hooks.sh
-lastReviewedAt: 2026-12-08
-lastReviewedCommit: 68dc00a5f5e4c2fa443b8a9bc905783c9d964282
-lastReviewedNote: "SDK #218: reviewed Python runtime payload unset-None filtering and entity ensure_defaults getattr/is-None guards across all 8 Python entities with regression tests; package contract, upstream pins, versions, and release gates remain unchanged."
+lastReviewedAt: 2026-12-12
+lastReviewedCommit: 92ea6f988dfd29865945eb886b7e7c1e8b1e6f5d
+lastReviewedNote: "SDK #222 reviewed source, fixture and generator triggers, language routing and exact checkout. Packaging and publication authority are unchanged."
 related:
   - .docpact/config.yaml
   - docs/agents/repo-validation.md
@@ -102,7 +102,7 @@ Keep these entry-level facts in `AGENTS.md`. Use `README.md`, `docs/agents/repo-
   - `./scripts/ci/verify-typescript-package.sh`
   - `./scripts/ci/verify-python-package.sh`
 - the local pre-push hook runs docpact and then both verification scripts for source, tag and unrecognized pushes; only complete valid branch-deletion-only input skips those source gates
-- `.github/workflows/ci.yml` runs both canonical verifiers for main-target dependency/configuration/workflow PRs at their exact heads and remains manually dispatchable; tag and publish workflows run release-time package verification
+- `.github/workflows/ci.yml` verifies affected SDKs at the exact head of main-target source, test, generator, fixture, dependency and workflow PRs and remains manually dispatchable; tag and publish workflows run release-time package verification
 - dependency monitoring scope, cadence and review boundaries live in `docs/agents/dependency-updates.md`; configuration-only maintenance has a dedicated narrow Docpact rule, while existing manifest, lock and source review requirements remain active
 - upstream refresh helpers:
   - `./scripts/ci/generate-typescript-sdk.sh`
